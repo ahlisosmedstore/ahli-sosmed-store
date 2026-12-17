@@ -1209,7 +1209,6 @@
   required
   min="1"
   step="1"
-  value="1000"
   oninput="updateModalOrderPrice()"
   placeholder="Masukkan jumlah"
   class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-slate-700 focus:border-royal-500 focus:outline-none text-sm text-white"
@@ -1810,10 +1809,10 @@
         platform,
         service: category,
         name,
-        description: `Layanan supplier IndoSMM ID ${serviceId}. Batas pesanan ${min.toLocaleString("id-ID")}–${max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan supplier"} unit.`,
+        description: `Batas pemesanan: ${min.toLocaleString("id-ID")}–${max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan"} unit.`,
         baseQuantity: 1000,
         price: Math.round(rate * 1.5),
-        badge: "IndoSMM",
+        badge: "",
         isActive: true,
         supplierSource: "indosmm",
         supplierServiceId: String(serviceId),
@@ -2550,7 +2549,6 @@ container.innerHTML = myOrders.map(order => `
         </span>
         <span class="text-slate-500">&bull; ${order.paymentMethod || 'QRIS'}</span>
       </p>
-      ${order.supplierOrderId ? `<p class="text-xs text-slate-400 mt-1">ID Supplier: <span class="text-royal-300">${escapeHtml(order.supplierOrderId)}</span> • ${escapeHtml(order.supplierStatus || "Menunggu status")}</p>` : ""}
     </div>
 
     <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-700/60">
@@ -3088,6 +3086,16 @@ window.saveProductForm = async function(event) {
     }
 
     
+// Informasi supplier hanya untuk dashboard admin. Pelanggan cukup melihat batas jumlah.
+function getCustomerFacingProductDescription(product) {
+  const isSupplierProduct = product?.supplierSource === 'indosmm' || Boolean(product?.supplierServiceId);
+  if (!isSupplierProduct) return product?.description || '';
+
+  const min = Math.max(1, Number(product.supplierMin || 1));
+  const max = Number(product.supplierMax || 0);
+  return `Batas pemesanan: ${min.toLocaleString('id-ID')}–${max > 0 ? max.toLocaleString('id-ID') : 'sesuai ketentuan layanan'} unit.`;
+}
+
 function renderProducts() {
   const grid = document.getElementById('product-grid');
   const emptyState = document.getElementById('empty-state');
@@ -3096,9 +3104,10 @@ function renderProducts() {
     if (item.isActive === false) return false;
     const matchPlatform = selectedPlatform === 'Semua' || item.platform === selectedPlatform;
     const matchService = selectedService === 'Semua' || item.service === selectedService;
+    const customerDescription = getCustomerFacingProductDescription(item);
     const matchSearch =
       (item.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (item.description || '').toLowerCase().includes(searchQuery.toLowerCase());
+      customerDescription.toLowerCase().includes(searchQuery.toLowerCase());
 
     return matchPlatform && matchService && matchSearch;
   });
@@ -3174,6 +3183,9 @@ function renderProducts() {
   };
 
   grid.innerHTML = filtered.map(product => {
+    const isSupplierProduct = product?.supplierSource === 'indosmm' || Boolean(product?.supplierServiceId);
+    const customerBadge = isSupplierProduct ? '' : (product.badge || '');
+    const customerDescription = getCustomerFacingProductDescription(product);
     const style = platformStyles[product.platform] || {
       icon: 'fa-solid fa-globe',
       color: 'text-royal-400',
@@ -3196,7 +3208,7 @@ function renderProducts() {
               </span>
             </div>
 
-            ${product.badge ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-royal-600/25 text-royal-300 border border-royal-500/30">${product.badge}</span>` : ''}
+            ${customerBadge ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-royal-600/25 text-royal-300 border border-royal-500/30">${customerBadge}</span>` : ''}
           </div>
 
           <h3 class="font-bold text-white text-base sm:text-lg leading-snug mb-2">
@@ -3204,7 +3216,7 @@ function renderProducts() {
           </h3>
 
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">
-            ${product.description || ''}
+            ${customerDescription}
           </p>
         </div>
 
@@ -3279,6 +3291,11 @@ window.updateModalOrderPrice = function() {
 
   const priceElement = document.getElementById('modal-product-price');
 
+  if (!document.getElementById('order-quantity').value.trim()) {
+    priceElement.textContent = 'Masukkan jumlah pesanan';
+    return;
+  }
+
   if (
     !Number.isInteger(quantity) ||
     quantity < supplierMin || (supplierMax > 0 && quantity > supplierMax) ||
@@ -3303,7 +3320,7 @@ window.updateModalOrderPrice = function() {
       activeOrderProduct = product;
       document.getElementById('modal-product-badge').textContent = `${product.platform} • ${product.service}`;
       document.getElementById('modal-product-title').textContent = product.name;
-      document.getElementById('modal-product-desc').textContent = product.description;
+      document.getElementById('modal-product-desc').textContent = getCustomerFacingProductDescription(product);
       document.getElementById('modal-product-price').textContent = formatRupiah(product.price);
       document.getElementById('target-input').value = '';
       const quantityInput = document.getElementById('order-quantity');
@@ -3311,7 +3328,8 @@ window.updateModalOrderPrice = function() {
       const maxQuantity = Number(activeOrderProduct.supplierMax || 0);
       quantityInput.min = String(minQuantity);
       quantityInput.max = maxQuantity > 0 ? String(maxQuantity) : "";
-      quantityInput.value = Math.max(minQuantity, Math.min(Number(activeOrderProduct.baseQuantity || 1000), maxQuantity > 0 ? maxQuantity : Number.MAX_SAFE_INTEGER));
+      quantityInput.value = '';
+      quantityInput.placeholder = `Masukkan jumlah (min. ${minQuantity.toLocaleString('id-ID')})`;
       window.updateModalOrderPrice();
 
       const iconContainer = document.getElementById('modal-platform-icon');
@@ -3348,7 +3366,13 @@ window.submitOrderToCart = function(event) {
   if (!activeOrderProduct) return;
 
   const targetAccount = document.getElementById('target-input').value.trim();
-  const quantity = Number(document.getElementById('order-quantity').value);
+  const quantityValue = document.getElementById('order-quantity').value.trim();
+  if (!quantityValue) {
+    showToast('Masukkan jumlah pesanan terlebih dahulu.', 'warning');
+    document.getElementById('order-quantity').focus();
+    return;
+  }
+  const quantity = Number(quantityValue);
 
   const baseQuantity = Number(activeOrderProduct.baseQuantity);
   const basePrice = Number(activeOrderProduct.price);
