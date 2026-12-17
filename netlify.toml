@@ -1,0 +1,7 @@
+[build]
+  command = "echo 'AHLI SOSMED STORE - static site and Netlify Functions'"
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
