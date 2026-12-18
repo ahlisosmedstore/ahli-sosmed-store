@@ -367,7 +367,6 @@
     #cart-drawer > div:first-child { background: rgba(5, 11, 24, .8); border-bottom-color: rgba(125, 164, 235, .15); }
     #cart-drawer > div:last-child { background: rgba(5, 11, 24, .96); border-top-color: rgba(96, 165, 250, .18); padding-bottom: max(.9rem, env(safe-area-inset-bottom)); }
     #cart-drawer #cart-items-container > div { border-radius: 18px; border-color: rgba(125, 164, 235, .18); }
-    #cart-drawer #payment-proof-input { padding: .65rem; border: 1px dashed rgba(125, 164, 235, .3); border-radius: 12px; background: rgba(5, 11, 24, .6); }
     #cart-drawer #submit-cart-order-btn { min-height: 46px; box-shadow: 0 9px 22px rgba(37, 99, 235, .22), inset 0 1px rgba(255,255,255,.12); }
 
     #order-modal > div, #auth-modal > div, #product-form-modal > div, #confirm-delete-modal > div {
@@ -1217,51 +1216,24 @@
       </span>
     </div>
 
-    <!-- PANEL PEMBAYARAN -->
-    <div class="mx-4 mb-4 p-3 rounded-xl bg-navy-900 border border-blue-500/30 space-y-3">
-
-      <h3 class="text-white font-bold text-sm">
-        <i class="fa-solid fa-wallet text-blue-400"></i>
-        Pembayaran
-      </h3>
-
-      <div class="p-3 rounded-lg bg-blue-950/40 border border-blue-500/20">
-        <div class="flex items-center justify-between">
-          <span class="text-white font-semibold text-sm">QRIS</span>
-          <span class="text-xs text-green-400">Tersedia</span>
-        </div>
-        <p class="text-xs text-slate-400 mt-1">
-          DANA, GoPay, ShopeePay dan aplikasi bank.
-        </p>
+    <!-- PEMBAYARAN MENGGUNAKAN SALDO DOMPET PELANGGAN -->
+    <div class="mx-4 mb-4 p-4 rounded-xl bg-gradient-to-br from-[#10234a] to-[#071326] border border-blue-400/25 space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-white font-bold text-sm flex items-center gap-2">
+          <i class="fa-solid fa-wallet text-blue-300"></i> Pembayaran Saldo
+        </h3>
+        <span class="px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[10px] font-bold">TANPA QRIS DI KERANJANG</span>
       </div>
-
-      <div class="p-2 rounded-lg bg-white text-center">
-        <img
-          src="./qris-ahli-sosmed.webp"
-          alt="QRIS AHLI SOSMED STORE"
-          onerror="window.handleQrisImageError(this)"
-          class="w-full max-w-[220px] mx-auto rounded-lg shadow-md"
-        />
-        <p id="qris-image-fallback" class="hidden text-xs text-red-600 font-semibold p-3">
-          Gambar QRIS belum ditemukan. Letakkan file qris-ahli-sosmed.webp di folder yang sama dengan file HTML.
-        </p>
+      <div class="rounded-xl bg-slate-950/50 border border-blue-500/20 p-3">
+        <p class="text-xs text-slate-400">Saldo tersedia</p>
+        <p id="cart-wallet-balance" class="text-2xl font-extrabold text-white mt-1">Login untuk melihat saldo</p>
       </div>
-
-      <label class="block text-xs font-semibold text-slate-300">
-        Upload Bukti Pembayaran
-      </label>
-
-      <input
-        type="file"
-        id="payment-proof-input"
-        accept="image/*"
-        onchange="window.selectedPaymentProof = this.files[0] || null"
-        class="w-full text-xs text-slate-300"
-      />
-
-      <p class="text-xs text-slate-500">
-        Format gambar, maksimal 5 MB.
+      <p id="cart-wallet-message" class="text-xs text-slate-300 leading-relaxed">
+        Saat pesanan dikirim, total biaya akan langsung dipotong dari saldo AHLI SOSMED Anda. Pastikan saldo mencukupi.
       </p>
+      <button type="button" onclick="openDepositModal()" class="w-full rounded-xl border border-blue-400/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-200 px-4 py-2.5 text-xs font-bold transition">
+        <i class="fa-solid fa-circle-plus mr-1"></i> Deposit / Top Up Saldo
+      </button>
     </div>
   </div>
 
@@ -1274,7 +1246,7 @@
     </div>
 
     <div class="flex items-center justify-between p-3 rounded-xl bg-blue-950/50 border border-blue-500/20">
-      <span class="text-slate-300 font-medium text-sm">Total Pembayaran</span>
+      <span class="text-slate-300 font-medium text-sm">Total Pesanan</span>
       <span id="cart-total-price" class="text-xl font-extrabold text-royal-400">Rp 0</span>
     </div>
 
@@ -1292,7 +1264,7 @@
         class="col-span-2 py-3 rounded-xl bg-gradient-to-r from-royal-600 to-blue-700 text-white text-sm font-bold shadow-lg flex items-center justify-center gap-2"
       >
         <i class="fa-solid fa-paper-plane"></i>
-        <span>Kirim Pesanan</span>
+        <span>Bayar Pakai Saldo</span>
       </button>
     </div>
   </div>
@@ -2077,6 +2049,7 @@ async function loadUserProfileAndListeners(user) {
         currentUserProfile = { id: profileSnap.id, ...profileSnap.data(), role: isAdmin ? 'admin' : 'customer' };
         const balanceEl = document.getElementById('cust-wallet-balance');
         if (balanceEl) balanceEl.textContent = formatRupiah(Number(currentUserProfile.balance || 0));
+        if (typeof updateCartUI === 'function') updateCartUI();
       }
     }, (error) => console.error('Gagal memantau saldo:', error));
     subscribePublicProducts();
@@ -2465,7 +2438,7 @@ window.uploadPaymentProof = async function(file, orderId) {
 
   
 // =========================================================================
-// CHECKOUT KERANJANG DENGAN PEMBAYARAN QRIS
+// CHECKOUT KERANJANG DENGAN PEMBAYARAN SALDO
 // =========================================================================
 window.submitCartOrdersToFirestore = async function() {
   if (cart.length === 0) {
@@ -2482,8 +2455,8 @@ window.submitCartOrdersToFirestore = async function() {
     return;
   }
 
-  if (!isFirebaseReady || !supabase) {
-    showToast("Koneksi belum siap.", "warning");
+  if (!isFirebaseReady) {
+    showToast("Koneksi Firebase belum siap.", "warning");
     return;
   }
 
@@ -2494,84 +2467,143 @@ window.submitCartOrdersToFirestore = async function() {
     return;
   }
 
-  const proofFile = window.selectedPaymentProof;
-
-  if (!proofFile) {
-    showToast("Upload bukti pembayaran terlebih dahulu.", "warning");
+  if (currentUserProfile?.role === "admin") {
+    showToast("Gunakan akun pelanggan untuk mencoba pembayaran saldo.", "warning");
     return;
   }
 
-  if (!proofFile.type.startsWith("image/") ||
-      proofFile.size > 5 * 1024 * 1024) {
-    showToast("Gunakan gambar dengan ukuran maksimal 5 MB.", "warning");
+  const totalCheckout = cart.reduce((sum, item) => sum + Math.round(Number(item.product.price || 0)), 0);
+  if (!Number.isSafeInteger(totalCheckout) || totalCheckout <= 0) {
+    showToast("Total pesanan tidak valid. Periksa kembali layanan di keranjang.", "warning");
     return;
   }
 
   const btn = document.getElementById("submit-cart-order-btn");
+  const originalCart = [...cart];
+  const completedCartIds = [];
+  let checkoutError = null;
 
   try {
     btn.disabled = true;
-    btn.innerHTML = "Mengunggah bukti...";
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa saldo...';
 
-    const checkoutId = "checkout-" + Date.now();
-    const proofPath = await window.uploadPaymentProof(
-      proofFile,
-      checkoutId
-    );
+    // Ambil saldo paling baru dari Firestore sebelum memulai checkout.
+    const customerRef = getUserDocRef(currentUser.uid);
+    const balanceSnap = await getDoc(customerRef);
+    if (!balanceSnap.exists()) throw new Error("Profil pelanggan tidak ditemukan.");
+    const currentBalance = Number(balanceSnap.data().balance || 0);
 
-    for (const item of cart) {
-      await addDoc(getOrdersCol(), {
-        checkoutId: checkoutId,
-        customerUid: currentUser.uid,
-        customerName: currentUserProfile?.name || currentUser.email,
-        customerEmail: currentUser.email,
-        customerWhatsapp: currentUserProfile?.whatsapp || "-",
-        productId: item.product.id,
-        productName: item.product.name,
-        platform: item.product.platform,
-        service: item.product.service,
-        quantity: item.quantity,
-        baseQuantity: item.product.baseQuantity || 1,
-        price: item.product.price,
-        supplierSource: item.product.supplierSource || null,
-        supplierServiceId: item.product.supplierServiceId || null,
-        supplierType: item.product.supplierType || null,
-        supplierRate: item.product.supplierRate || null,
-        supplierMin: item.product.supplierMin || null,
-        supplierMax: item.product.supplierMax || null,
-        target: item.target,
-        paymentMethod: "QRIS",
-        paymentProofPath: proofPath,
-        paymentStatus: "Menunggu Verifikasi",
-        status: "Pending",
-        createdAt: new Date().toISOString()
-      });
+    if (currentBalance < totalCheckout) {
+      const shortage = totalCheckout - currentBalance;
+      throw new Error(`Saldo tidak cukup. Kurang ${formatRupiah(shortage)}. Silakan deposit terlebih dahulu.`);
     }
 
-    cart = [];
-    window.selectedPaymentProof = null;
+    const checkoutId = "wallet-checkout-" + Date.now();
 
-    const input = document.getElementById("payment-proof-input");
-    if (input) input.value = "";
+    // Setiap pesanan dan pemotongan saldo diproses dalam satu transaksi Firestore.
+    // Ini mencegah saldo minus dan mencegah satu transaksi dipotong dua kali.
+    for (let index = 0; index < originalCart.length; index++) {
+      const item = originalCart[index];
+      const amount = Math.round(Number(item.product.price || 0));
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        checkoutError = new Error(`Harga layanan "${item.product.name}" tidak valid.`);
+        break;
+      }
 
-    updateCartUI();
-    toggleCart();
+      // ID dipertahankan selama item masih ada di keranjang, agar aman saat dicoba ulang.
+      if (!item.walletOrderId) item.walletOrderId = doc(getOrdersCol()).id;
+      const orderId = item.walletOrderId;
+      const orderRef = doc(getOrdersCol(), orderId);
+      const ledgerRef = doc(getWalletTransactionsCol(), orderId);
+      const now = new Date().toISOString();
 
-    showToast("Pesanan berhasil dikirim. Menunggu verifikasi.");
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses ${index + 1}/${originalCart.length}...`;
 
-    switchView(
-      currentUserProfile?.role === "admin"
-        ? "admin-dashboard"
-        : "customer-dashboard"
-    );
+      try {
+        await runTransaction(db, async (tx) => {
+          const freshCustomerSnap = await tx.get(customerRef);
+          if (!freshCustomerSnap.exists()) throw new Error("Profil pelanggan tidak ditemukan.");
+          const profile = freshCustomerSnap.data();
+          const balanceBefore = Number(profile.balance || 0);
+          if (balanceBefore < amount) {
+            throw new Error(`Saldo tersisa ${formatRupiah(balanceBefore)}. Tidak cukup untuk pesanan ${formatRupiah(amount)}.`);
+          }
+          const balanceAfter = balanceBefore - amount;
+          if (balanceAfter < 0) throw new Error("Saldo tidak boleh kurang dari nol.");
 
+          tx.update(customerRef, {
+            balance: balanceAfter,
+            walletUpdatedAt: now,
+            lastWalletTransactionId: orderId
+          });
+
+          tx.set(orderRef, {
+            checkoutId,
+            customerUid: currentUser.uid,
+            customerName: currentUserProfile?.name || currentUser.email || "Pelanggan",
+            customerEmail: currentUser.email || "",
+            customerWhatsapp: currentUserProfile?.whatsapp || "-",
+            productId: item.product.id,
+            productName: item.product.name,
+            platform: item.product.platform,
+            service: item.product.service,
+            quantity: item.quantity,
+            baseQuantity: item.product.baseQuantity || 1,
+            price: amount,
+            supplierSource: item.product.supplierSource || null,
+            supplierServiceId: item.product.supplierServiceId || null,
+            supplierType: item.product.supplierType || null,
+            supplierRate: item.product.supplierRate || null,
+            supplierMin: item.product.supplierMin || null,
+            supplierMax: item.product.supplierMax || null,
+            target: item.target,
+            paymentMethod: "Saldo",
+            paymentStatus: "Diterima",
+            walletTransactionId: orderId,
+            status: "Pending",
+            createdAt: now
+          });
+
+          tx.set(ledgerRef, {
+            customerUid: currentUser.uid,
+            type: "purchase",
+            amount,
+            balanceBefore,
+            balanceAfter,
+            orderId,
+            referenceId: orderId,
+            description: `Pembayaran ${item.product.name}`,
+            createdAt: now
+          });
+        });
+        completedCartIds.push(item.cartId);
+      } catch (itemError) {
+        checkoutError = itemError;
+        break;
+      }
+    }
+
+    if (completedCartIds.length) {
+      cart = cart.filter(item => !completedCartIds.includes(item.cartId));
+      updateCartUI();
+    }
+
+    if (!cart.length) {
+      toggleCart();
+      showToast(`${completedCartIds.length} pesanan berhasil dibuat. Saldo otomatis dipotong.`, "success");
+      switchView("customer-dashboard");
+    } else if (completedCartIds.length) {
+      showToast(`${completedCartIds.length} pesanan berhasil. Sisa keranjang belum diproses: ${checkoutError?.message || "silakan coba lagi."}`, "warning");
+    } else if (checkoutError) {
+      throw checkoutError;
+    }
   } catch (error) {
-    console.error("Checkout gagal:", error);
-    showToast("Gagal mengirim pesanan: " + error.message, "warning");
+    console.error("Checkout saldo gagal:", error);
+    showToast(error.message || "Gagal memproses pembayaran saldo.", "warning");
   } finally {
     btn.disabled = false;
-    btn.innerHTML =
-      '<i class="fa-solid fa-paper-plane"></i> <span>Kirim Pesanan</span>';
+    btn.innerHTML = '<i class="fa-solid fa-wallet"></i> <span>Bayar Pakai Saldo</span>';
+    updateCartUI();
   }
 };
 
@@ -3623,7 +3655,7 @@ window.updateCatalogOrderPrice = function() {
     priceElement.textContent = 'Harga layanan belum valid';
     return;
   }
-  priceElement.textContent = formatRupiah(Math.round((quantity / baseQuantity) * basePrice));
+  priceElement.textContent = formatRupiah(Math.round((quantity * basePrice) / baseQuantity));
 };
 
 window.openOrderModal = function(productId) {
@@ -3695,7 +3727,7 @@ window.submitCatalogOrderToCart = function(event) {
     return;
   }
 
-  const totalPrice = Math.round((quantity / baseQuantity) * basePrice);
+  const totalPrice = Math.round((quantity * basePrice) / baseQuantity);
   const cartProduct = { ...activeOrderProduct, price: totalPrice };
   cart.push({ cartId: Date.now() + Math.floor(Math.random() * 1000), product: cartProduct, target, quantity });
   updateCartUI();
@@ -3744,8 +3776,21 @@ function updateCartUI() {
   badge.textContent = cart.length;
   totalItemsEl.textContent = `${cart.length} Paket`;
 
-  const total = cart.reduce((sum, item) => sum + item.product.price, 0);
+  const total = cart.reduce((sum, item) => sum + Number(item.product.price || 0), 0);
   totalPriceEl.textContent = formatRupiah(total);
+  const cartBalanceEl = document.getElementById('cart-wallet-balance');
+  const cartMessageEl = document.getElementById('cart-wallet-message');
+  const availableBalance = Number(currentUserProfile?.balance || 0);
+  if (cartBalanceEl) cartBalanceEl.textContent = currentUser ? formatRupiah(availableBalance) : 'Login untuk melihat saldo';
+  if (cartMessageEl) {
+    if (!currentUser) {
+      cartMessageEl.textContent = 'Login terlebih dahulu untuk menggunakan saldo AHLI SOSMED STORE.';
+    } else if (total > 0 && availableBalance < total) {
+      cartMessageEl.textContent = `Saldo belum cukup. Kurang ${formatRupiah(total - availableBalance)}. Tekan Deposit / Top Up Saldo untuk mengisi saldo.`;
+    } else {
+      cartMessageEl.textContent = 'Saldo mencukupi. Saat pesanan dikirim, total biaya akan langsung dipotong dari saldo AHLI SOSMED Anda.';
+    }
+  }
 
   if (cart.length === 0) {
     container.innerHTML = `
