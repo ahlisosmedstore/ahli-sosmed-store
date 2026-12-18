@@ -31,7 +31,7 @@ async function getFirebaseCerts() {
   return certs;
 }
 
-async function requireAdmin(request) {
+async function verifyFirebaseUser(request) {
   const authHeader = request.headers.get("authorization") || "";
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
   if (!match) throw Object.assign(new Error("Token login admin tidak ditemukan."), { statusCode: 401 });
@@ -58,8 +58,40 @@ async function requireAdmin(request) {
   verifier.end();
   const signature = Buffer.from(parts[2], "base64url");
   if (!verifier.verify(cert, signature)) throw Object.assign(new Error("Tanda tangan token Firebase tidak valid."), { statusCode: 401 });
+  Object.defineProperty(claims, "__firebaseToken", { value: token, enumerable: false });
+  return claims;
+}
+
+async function requireAdmin(request) {
+  const claims = await verifyFirebaseUser(request);
   if (claims.admin !== true) throw Object.assign(new Error("Hanya akun admin AHLI SOSMED STORE yang dapat mengakses API supplier."), { statusCode: 403 });
   return claims;
+}
+
+async function getOwnedSupplierOrder(claims, storeOrderId) {
+  if (!/^[A-Za-z0-9_-]{8,128}$/.test(storeOrderId)) {
+    throw Object.assign(new Error("ID pesanan toko tidak valid."), { statusCode: 400 });
+  }
+  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/artifacts/${FIREBASE_PROJECT_ID}/public/data/orders/${encodeURIComponent(storeOrderId)}`;
+  const response = await fetch(url, { headers: { authorization: `Bearer ${claims.__firebaseToken}` } });
+  if (response.status === 404) throw Object.assign(new Error("Pesanan tidak ditemukan."), { statusCode: 404 });
+  if (!response.ok) throw Object.assign(new Error("Tidak dapat memverifikasi kepemilikan pesanan."), { statusCode: 403 });
+  const doc = await response.json();
+  const fields = doc.fields || {};
+  if ((fields.customerUid?.stringValue || "") !== claims.sub) {
+    throw Object.assign(new Error("Pesanan ini bukan milik akun Anda."), { statusCode: 403 });
+  }
+  const supplierOrderId = String(fields.supplierOrderId?.stringValue || fields.supplierOrderId?.integerValue || "");
+  if (!/^\\d+$/.test(supplierOrderId)) {
+    throw Object.assign(new Error("Pesanan ini belum memiliki nomor antrean supplier."), { statusCode: 409 });
+  }
+  return {
+    storeOrderId,
+    supplierOrderId,
+    supplierServiceId: String(fields.supplierServiceId?.stringValue || fields.supplierServiceId?.integerValue || ""),
+    productName: fields.productName?.stringValue || "Layanan",
+    quantity: Number(fields.quantity?.integerValue || fields.quantity?.doubleValue || 0)
+  };
 }
 
 function normalizeServiceList(data) {
@@ -106,9 +138,35 @@ async function getServices(force = false) {
 export default async (request) => {
   if (request.method !== "POST") return json(405, { error: "Gunakan metode POST." });
   try {
-    await requireAdmin(request);
     const body = await request.json().catch(() => ({}));
     const action = String(body.action || "");
+
+    if (action === "customer-monitor") {
+      const claims = await verifyFirebaseUser(request);
+      const ids = Array.isArray(body.storeOrderIds) ? [...new Set(body.storeOrderIds.map(v => String(v || "")))].slice(0, 20) : [];
+      const items = [];
+      for (const storeOrderId of ids) {
+        try {
+          const owned = await getOwnedSupplierOrder(claims, storeOrderId);
+          const data = await indosmmRequest({ action: "status", order: owned.supplierOrderId });
+          const remains = data.remains == null ? null : Number(data.remains);
+          const progress = Number.isFinite(remains) && owned.quantity > 0
+            ? Math.max(0, Math.min(100, Math.round(((owned.quantity - remains) / owned.quantity) * 100)))
+            : null;
+          items.push({
+            storeOrderId: owned.storeOrderId, supplierOrderId: owned.supplierOrderId,
+            supplierServiceId: owned.supplierServiceId, productName: owned.productName,
+            quantity: owned.quantity, status: String(data.status || "Tidak diketahui"),
+            remains, startCount: data.start_count ?? null, progress
+          });
+        } catch (e) {
+          items.push({ storeOrderId, error: String(e.message || "Gagal memeriksa pesanan.").slice(0, 180) });
+        }
+      }
+      return json(200, { items, checkedAt: new Date().toISOString() });
+    }
+
+    await requireAdmin(request);
 
     if (action === "services") {
       const services = await getServices(true);
