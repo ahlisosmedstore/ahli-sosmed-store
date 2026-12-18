@@ -553,9 +553,30 @@
           <i id="auth-btn-icon" class="fa-regular fa-user"></i>
           <span id="auth-btn-text">Login</span>
         </button>
+        <button type="button" id="global-menu-trigger" onclick="toggleCustomerMenu()" aria-label="Buka menu" aria-expanded="false" class="hidden w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-navy-800 hover:bg-navy-700 border border-blue-500/30 text-slate-100 items-center justify-center text-lg" title="Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
       </div>
     </div>
   </header>
+
+  <!-- Menu global: tersedia di katalog, dashboard pelanggan, dan dashboard admin -->
+  <div id="customer-menu-overlay" class="hidden fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeCustomerMenu()">
+    <div class="absolute right-4 top-20 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-blue-400/25 bg-[#0b1830] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-slate-700/70">
+        <div><p class="text-[10px] font-bold tracking-[.18em] text-blue-300">AHLI SOSMED STORE</p><h3 class="font-bold text-white mt-1">Menu</h3></div>
+        <button type="button" onclick="closeCustomerMenu()" class="w-9 h-9 rounded-lg bg-white/5 text-slate-300" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-2 space-y-1">
+        <button type="button" id="global-menu-dashboard" onclick="closeCustomerMenu(); openUserDashboard()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-gauge"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Dashboard</span><span class="block text-[11px] text-slate-400">Buka halaman akun Anda</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
+        <button type="button" id="global-menu-orders" onclick="openCustomerOrders()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Riwayat Pesanan</span><span class="block text-[11px] text-slate-400">Lihat status dan detail pesanan</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
+        <button type="button" id="global-menu-monitoring" onclick="openCustomerMonitoring()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Monitoring Layanan</span><span class="block text-[11px] text-slate-400">Pantau progres dan antrean pesanan</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
+        <div class="my-1 border-t border-slate-700/60"></div>
+        <button type="button" onclick="closeCustomerMenu(); logoutUser()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-red-500/10 text-red-300"><span class="w-9 h-9 rounded-lg bg-red-500/10 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket"></i></span><span class="text-sm font-semibold">Logout</span></button>
+      </div>
+      <p class="px-4 pb-4 text-[10px] text-slate-500">Fitur baru nantinya bisa ditambahkan di menu ini.</p>
+    </div>
+  </div>
 
   <!-- ==================== VIEW 1: HALAMAN TOKO UTAMA ==================== -->
   <div id="view-store" class="flex-1 flex flex-col">
@@ -900,13 +921,10 @@
           <i class="fa-solid fa-plus"></i>
           <span>Pesan Layanan Baru</span>
         </button>
-        <button onclick="logoutUser()" class="flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-red-950/70 hover:text-red-400 border border-slate-700 text-slate-300 text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>Logout</span>
-        </button>
       </div>
     </div>
 
+    <div id="customer-home-content">
     <!-- DOMPET / SALDO PELANGGAN -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-6">
       <div class="lg:col-span-2 rounded-2xl border border-blue-400/25 bg-gradient-to-br from-[#10234a] to-[#071326] p-5 sm:p-6 shadow-lg">
@@ -927,34 +945,54 @@
       </div>
     </div>
 
-    <!-- Ringkasan Statistik Pelanggan -->
-    <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
-      <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-navy-800/80 border border-blue-500/20 min-w-0">
-        <span class="block text-[10px] sm:text-xs leading-tight text-slate-400">Total Pesanan</span>
-        <p id="cust-stat-total" class="text-xl sm:text-2xl font-extrabold text-white mt-2">0</p>
+    </div><!-- /customer-home-content -->
+
+    <!-- Halaman Riwayat Pesanan: dibuka melalui menu hamburger -->
+    <div id="customer-orders-view" class="hidden">
+      <div class="flex items-center gap-3 mb-5">
+        <button type="button" onclick="showCustomerHome()" class="w-10 h-10 rounded-xl bg-navy-800 border border-slate-700 text-slate-200 flex items-center justify-center" aria-label="Kembali ke dashboard">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Riwayat Pesanan</h2>
+          <p class="text-xs text-slate-400">Pantau status seluruh pesanan Anda.</p>
+        </div>
       </div>
-      <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-navy-800/80 border border-amber-500/20 min-w-0">
-        <span class="block text-[10px] sm:text-xs leading-tight text-slate-400">Diproses</span>
-        <p id="cust-stat-active" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-2">0</p>
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+        <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-navy-800/80 border border-blue-500/20 min-w-0"><span class="block text-[10px] sm:text-xs leading-tight text-slate-400">Total Pesanan</span><p id="cust-stat-total" class="text-xl sm:text-2xl font-extrabold text-white mt-2">0</p></div>
+        <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-navy-800/80 border border-amber-500/20 min-w-0"><span class="block text-[10px] sm:text-xs leading-tight text-slate-400">Diproses</span><p id="cust-stat-active" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-2">0</p></div>
+        <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-navy-800/80 border border-emerald-500/20 min-w-0"><span class="block text-[10px] sm:text-xs leading-tight text-slate-400">Selesai</span><p id="cust-stat-done" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-2">0</p></div>
       </div>
-      <div class="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-navy-800/80 border border-emerald-500/20 min-w-0">
-        <span class="block text-[10px] sm:text-xs leading-tight text-slate-400">Selesai</span>
-        <p id="cust-stat-done" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-2">0</p>
+      <div class="bg-navy-900 border border-blue-500/20 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-800"><h3 class="font-bold text-white text-base sm:text-lg flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-royal-400"></i> Riwayat Pesanan Anda</h3></div>
+        <div id="customer-orders-list" class="p-3 sm:p-5 space-y-3"><p class="text-sm text-slate-400 text-center py-8">Memuat riwayat pesanan...</p></div>
       </div>
     </div>
 
-    <!-- Tabel / Daftar Riwayat Pesanan Pelanggan -->
-    <div class="bg-navy-900 border border-blue-500/20 rounded-2xl overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
-        <h2 class="font-bold text-white text-base sm:text-lg flex items-center gap-2">
-          <i class="fa-solid fa-clock-rotate-left text-royal-400"></i>
-          <span>Riwayat Pesanan Anda</span>
-        </h2>
+
+  </section>
+
+  <!-- Monitoring layanan pelanggan -->
+  <section id="customer-monitoring-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="showCustomerHome()" class="w-10 h-10 rounded-xl bg-navy-800 border border-slate-700 text-slate-200 flex items-center justify-center" aria-label="Kembali"><i class="fa-solid fa-arrow-left"></i></button>
+        <div><h2 class="text-xl sm:text-2xl font-extrabold text-white">Monitoring Layanan</h2><p class="text-xs text-slate-400">Pantau progres dan antrean pesanan Anda.</p></div>
       </div>
-      <div id="customer-orders-list" class="p-3 sm:p-5 space-y-3">
-        <p class="text-sm text-slate-400 text-center py-8">Memuat riwayat pesanan...</p>
-      </div>
+      <button type="button" id="monitor-refresh-btn" onclick="refreshCustomerMonitoring(true)" class="shrink-0 px-3 py-2 rounded-xl bg-royal-600 text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Perbarui</button>
     </div>
+    <div class="rounded-2xl border border-blue-500/20 bg-navy-900 p-4 mb-4">
+      <div class="flex items-center justify-between gap-3"><div><p class="text-[10px] uppercase tracking-wider text-slate-400">Status pemantauan</p><p id="monitor-last-updated" class="text-sm font-semibold text-white mt-1">Belum diperbarui</p></div><span id="monitor-live-badge" class="rounded-full bg-emerald-500/10 text-emerald-300 px-3 py-1 text-xs font-bold">Siap</span></div>
+      <p class="text-[11px] text-slate-500 mt-2">Pembaruan otomatis setiap 60 detik selama halaman ini terbuka.</p>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+      <div class="rounded-xl border border-blue-500/20 bg-navy-900 p-3"><p class="text-[10px] text-slate-400">Total dipantau</p><p id="monitor-count-total" class="text-2xl font-extrabold text-white mt-1">0</p></div>
+      <div class="rounded-xl border border-emerald-500/20 bg-navy-900 p-3"><p class="text-[10px] text-slate-400">Selesai</p><p id="monitor-count-completed" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p></div>
+      <div class="rounded-xl border border-amber-500/20 bg-navy-900 p-3"><p class="text-[10px] text-slate-400">Berjalan</p><p id="monitor-count-running" class="text-2xl font-extrabold text-amber-300 mt-1">0</p></div>
+      <div class="rounded-xl border border-red-500/20 bg-navy-900 p-3"><p class="text-[10px] text-slate-400">Perlu perhatian</p><p id="monitor-count-problem" class="text-2xl font-extrabold text-red-400 mt-1">0</p></div>
+    </div>
+    <div id="customer-monitoring-list" class="space-y-3"><div class="rounded-2xl border border-slate-700 bg-navy-900 p-5 text-center text-sm text-slate-400">Memuat monitoring...</div></div>
+    <p class="text-[11px] text-slate-500 mt-4">Hanya pesanan milik akun Anda yang dapat diperiksa. Pesanan manual atau yang belum dikirim ke supplier tidak memiliki data antrean.</p>
   </section>
 
   <!-- ==================== VIEW 3: DASHBOARD ADMIN KHUSUS ==================== -->
@@ -1394,8 +1432,8 @@
   </div>
 
   <div>
-    <label class="block text-xs font-semibold text-slate-300 mb-1">Kategori Layanan</label>
-    <select id="prod-service" required class="w-full px-3 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-sm text-white focus:border-royal-500 focus:outline-none">
+    <label class="block text-xs font-semibold text-slate-300 mb-1">Jenis Layanan</label>
+    <select id="prod-service" required onchange="updateProductCategoryPreview()" class="w-full px-3 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-sm text-white focus:border-royal-500 focus:outline-none">
       <option value="Followers">Followers</option>
       <option value="Likes">Likes</option>
       <option value="Views">Views</option>
@@ -1410,16 +1448,28 @@
   </div>
 </div>
 
+<div>
+  <label class="block text-xs font-semibold text-slate-300 mb-1">Target Akun / Negara</label>
+  <select id="prod-target-region" required onchange="updateProductCategoryPreview()" class="w-full px-3 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-sm text-white focus:border-royal-500 focus:outline-none">
+    <option value="auto">Deteksi otomatis dari nama produk</option>
+    <option value="Indonesia">Indonesia</option>
+    <option value="Luar">Luar</option>
+    <option value="Umum">Umum / tidak ditentukan</option>
+  </select>
+  <p id="prod-category-preview" class="mt-1.5 text-[11px] text-blue-300">Kategori toko: Followers</p>
+  <p class="mt-1 text-[10px] text-slate-500">Pilih otomatis agar sistem membaca kata Indonesia/Indo atau Luar/Global dari nama produk. Kamu juga bisa menentukan manual.</p>
+</div>
+
 
         
 <div>
   <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Produk / Paket</label>
-  <input type="text" id="prod-name" required placeholder="Contoh: Instagram Followers Indonesia" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-sm text-white focus:border-royal-500 focus:outline-none" />
+  <input type="text" id="prod-name" required oninput="updateProductCategoryPreview()" placeholder="Contoh: Instagram Followers Indonesia" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-sm text-white focus:border-royal-500 focus:outline-none" />
 </div>
 
 <div>
   <label class="block text-xs font-semibold text-slate-300 mb-1">Deskripsi Layanan</label>
-  <textarea id="prod-desc" rows="3" required placeholder="Jelaskan keunggulan dan estimasi proses layanan..." class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-sm text-white focus:border-royal-500 focus:outline-none"></textarea>
+  <textarea id="prod-desc" rows="3" required oninput="updateProductCategoryPreview()" placeholder="Jelaskan keunggulan dan estimasi proses layanan..." class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-sm text-white focus:border-royal-500 focus:outline-none"></textarea>
 </div>
 
 <div class="grid grid-cols-2 gap-3">
@@ -1494,6 +1544,7 @@
     collection,
     doc,
     getDoc,
+    getDocs,
     setDoc,
     addDoc,
     updateDoc,
@@ -1501,7 +1552,8 @@
     onSnapshot,
     query,
     where,
-    runTransaction
+    runTransaction,
+    writeBatch
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
@@ -1626,6 +1678,8 @@
     let indosmmServices = [];
     let indosmmFilteredServices = [];
     let indosmmVisibleLimit = 40;
+    // Cegah dua sinkronisasi otomatis berjalan bersamaan saat dashboard dibuka berulang.
+    let indosmmAutoSyncInFlight = null;
 
     let selectedPlatform = 'Semua';
     let selectedService = 'Semua';
@@ -1712,6 +1766,50 @@
       return "Lainnya";
     }
 
+    // Kategori katalog otomatis: jenis layanan + target akun (Indonesia/Luar).
+    function inferTargetRegion(text) {
+      const s = String(text || "").toLowerCase().replace(/[–—]/g, "-");
+      if (/(luar(?:\s+negeri)?|foreign|abroad|worldwide|global|international|internasional|outside|non[\s-]?(?:indo|id)|bule)/i.test(s)) return "Luar";
+      if (/(indonesia|indonesian|\bind(o|onesia)\b|\bidn\b|\bid\b|lokal|local|\bwni\b)/i.test(s)) return "Indonesia";
+      return "Umum";
+    }
+
+    function getProductServiceType(product) {
+      const raw = String(product?.serviceType || product?.service || "Lainnya").trim() || "Lainnya";
+      return raw.replace(/\s+(Indonesia|Luar)$/i, "").trim() || "Lainnya";
+    }
+
+    function getProductTargetRegion(product) {
+      const stored = String(product?.targetRegion || "").trim();
+      if (["Indonesia", "Luar", "Umum"].includes(stored)) return stored;
+      const legacy = String(product?.serviceCategory || product?.service || "");
+      const suffix = legacy.match(/\s+(Indonesia|Luar)$/i);
+      if (suffix) return suffix[1].toLowerCase() === "luar" ? "Luar" : "Indonesia";
+      return inferTargetRegion(`${product?.name || ""} ${product?.description || ""}`);
+    }
+
+    function buildProductCategory(serviceType, targetRegion) {
+      const base = String(serviceType || "Lainnya").trim() || "Lainnya";
+      return targetRegion === "Indonesia" || targetRegion === "Luar" ? `${base} ${targetRegion}` : base;
+    }
+
+    function getProductCategoryLabel(product) {
+      return buildProductCategory(getProductServiceType(product), getProductTargetRegion(product));
+    }
+
+    window.updateProductCategoryPreview = function() {
+      const serviceEl = document.getElementById("prod-service");
+      const regionEl = document.getElementById("prod-target-region");
+      const nameEl = document.getElementById("prod-name");
+      const descEl = document.getElementById("prod-desc");
+      const preview = document.getElementById("prod-category-preview");
+      if (!serviceEl || !regionEl || !preview) return;
+      const mode = regionEl.value || "auto";
+      const region = mode === "auto" ? inferTargetRegion(`${nameEl?.value || ""} ${descEl?.value || ""}`) : mode;
+      const label = buildProductCategory(serviceEl.value, region);
+      preview.textContent = `Kategori toko: ${label}${mode === "auto" && region === "Umum" ? " (belum terdeteksi; pilih target manual bila perlu)" : mode === "auto" ? " (otomatis)" : ""}`;
+    };
+
     function renderIndosmmServices() {
       const box = document.getElementById("indosmm-services-container");
       const count = document.getElementById("indosmm-service-count");
@@ -1779,24 +1877,213 @@
       renderIndosmmServices();
     };
 
+    async function reconcileIndosmmProducts(services) {
+      if (!Array.isArray(services) || services.length === 0) {
+        throw new Error("Daftar layanan supplier kosong. Data produk toko tidak diubah.");
+      }
+
+      const serviceMap = new Map();
+      for (const service of services) {
+        const id = String(service?.service ?? service?.id ?? "").trim();
+        if (id) serviceMap.set(id, service);
+      }
+      if (!serviceMap.size) throw new Error("ID layanan supplier tidak ditemukan. Data produk toko tidak diubah.");
+
+      const snapshot = await getDocs(getProductsCol());
+      const supplierDocs = snapshot.docs.filter((docSnap) => {
+        const data = docSnap.data();
+        return data.supplierSource === "indosmm" || Boolean(data.supplierServiceId);
+      });
+
+      const canConfirmMissingServices = serviceMap.size >= 100;
+      const changedPatches = new Map();
+      const stats = {
+        checked: supplierDocs.length,
+        updated: 0,
+        disabled: 0,
+        reactivated: 0,
+        unchanged: 0,
+        invalid: 0,
+        missing: 0,
+        missingNotConfirmed: 0
+      };
+
+      const sameValue = (a, b) => a === b;
+      for (const docSnap of supplierDocs) {
+        const data = docSnap.data();
+        const serviceId = String(data.supplierServiceId || "").trim();
+        const service = serviceMap.get(serviceId);
+        const wasUnavailable = data.supplierAvailable === false;
+        // Produk yang pernah dinonaktifkan manual tetap nonaktif setelah sinkronisasi.
+        // Untuk data lama, isActive=false tanpa penanda supplier unavailable dianggap pilihan admin.
+        const adminDisabled = data.adminDisabled === true || (
+          data.adminDisabled === undefined && data.isActive === false && !wasUnavailable
+        );
+        let patch = {};
+
+        if (!service) {
+          stats.missing += 1;
+          if (!canConfirmMissingServices) {
+            stats.missingNotConfirmed += 1;
+            stats.unchanged += 1;
+            continue;
+          }
+          patch = {
+            isActive: false,
+            adminDisabled,
+            supplierAvailable: false,
+            supplierSyncStatus: "unavailable"
+          };
+          if (data.isActive !== false) stats.disabled += 1;
+        } else {
+          const rate = Number(service.rate);
+          const min = Math.max(1, Number(service.min ?? 1));
+          const max = Number(service.max ?? 0);
+          const type = String(service.type || "Default").trim();
+          const supportedType = type.toLowerCase() === "default";
+
+          if (!Number.isFinite(rate) || rate <= 0 || !Number.isInteger(min) || min < 1 ||
+              !Number.isFinite(max) || (max > 0 && (!Number.isInteger(max) || max < min))) {
+            stats.invalid += 1;
+            stats.unchanged += 1;
+            continue;
+          }
+
+          const name = String(service.name || data.name || `Layanan IndoSMM ${serviceId}`).trim();
+          const platform = inferSupplierPlatform(`${service.category || ""} ${name}`);
+          const category = inferSupplierService(name);
+          const markupNumber = Number(data.profitMarkup);
+          const markup = Number.isFinite(markupNumber) && markupNumber >= 0 && markupNumber <= 500
+            ? markupNumber : 50;
+          const sellingPrice = Math.round(rate * (1 + markup / 100));
+          const maxText = max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan";
+          const description = `Batas pemesanan: ${min.toLocaleString("id-ID")}–${maxText} unit. Refill ${service.refill ? "tersedia" : "tidak tersedia"} • Cancel ${service.cancel ? "tersedia" : "tidak tersedia"}.`;
+          const nextActive = supportedType && !adminDisabled;
+
+          patch = {
+            name,
+            platform,
+            service: category,
+            description,
+            baseQuantity: 1000,
+            price: sellingPrice,
+            supplierSource: "indosmm",
+            supplierServiceId: serviceId,
+            supplierType: type,
+            supplierRate: rate,
+            supplierMin: min,
+            supplierMax: max > 0 ? max : null,
+            supplierRefill: Boolean(service.refill),
+            supplierCancel: Boolean(service.cancel),
+            profitMarkup: markup,
+            supplierAvailable: true,
+            supplierSyncStatus: supportedType ? "available" : "unsupported_type",
+            adminDisabled,
+            isActive: nextActive
+          };
+
+          if (data.isActive === false && nextActive) stats.reactivated += 1;
+          if (data.isActive !== false && !nextActive) stats.disabled += 1;
+        }
+
+        const changed = {};
+        for (const [key, value] of Object.entries(patch)) {
+          if (!sameValue(data[key], value)) changed[key] = value;
+        }
+
+        if (Object.keys(changed).length) {
+          changedPatches.set(docSnap.id, changed);
+          stats.updated += 1;
+        } else {
+          stats.unchanged += 1;
+        }
+      }
+
+      // Firestore writeBatch dibatasi 500 operasi; gunakan potongan 400 agar aman.
+      const entries = [...changedPatches.entries()];
+      for (let i = 0; i < entries.length; i += 400) {
+        const batch = writeBatch(db);
+        for (const [productId, patch] of entries.slice(i, i + 400)) {
+          batch.update(doc(db, "artifacts", appId, "public", "data", "products", productId), patch);
+        }
+        await batch.commit();
+      }
+
+      // Segarkan tampilan lokal tanpa menunggu listener Firestore berikutnya.
+      products = snapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        ...docSnap.data(),
+        ...(changedPatches.get(docSnap.id) || {})
+      }));
+      renderProducts();
+      if (currentUserProfile?.role === "admin") renderAdminProducts();
+
+      return stats;
+    }
+
+    async function fetchAndReconcileIndosmmCatalog() {
+      const result = await callIndosmmBackend({ action: "services" });
+      const services = Array.isArray(result.services) ? result.services : [];
+      if (!services.length) throw new Error("IndoSMM mengembalikan katalog kosong. Produk toko tetap tidak diubah.");
+
+      indosmmServices = services;
+      indosmmFilteredServices = [...services];
+      indosmmVisibleLimit = 40;
+      renderIndosmmServices();
+
+      return await reconcileIndosmmProducts(services);
+    }
+
+    function formatSupplierSyncSummary(stats) {
+      const parts = [
+        `${stats.updated} produk diperbarui`,
+        `${stats.disabled} dinonaktifkan`,
+        `${stats.reactivated} diaktifkan kembali`
+      ];
+      if (stats.invalid) parts.push(`${stats.invalid} dilewati karena data supplier tidak valid`);
+      if (stats.missingNotConfirmed) parts.push(`${stats.missingNotConfirmed} layanan tidak ditemukan, status tidak diubah karena katalog tampak tidak lengkap`);
+      return parts.join(" • ");
+    }
+
+    async function autoSyncIndosmmCatalogOnDashboardOpen() {
+      if (currentUserProfile?.role !== "admin" || !isFirebaseReady) return;
+      if (indosmmAutoSyncInFlight) return indosmmAutoSyncInFlight;
+
+      indosmmAutoSyncInFlight = (async () => {
+        try {
+          const stats = await fetchAndReconcileIndosmmCatalog();
+          showToast(`Sinkronisasi otomatis IndoSMM selesai: ${formatSupplierSyncSummary(stats)}.`);
+        } catch (error) {
+          console.error("Sinkronisasi otomatis IndoSMM gagal:", error);
+          showToast("Sinkronisasi otomatis gagal. Katalog toko tidak diubah: " + error.message, "warning");
+        } finally {
+          indosmmAutoSyncInFlight = null;
+        }
+      })();
+      return indosmmAutoSyncInFlight;
+    }
+
     window.syncIndosmmServices = async function() {
       if (currentUserProfile?.role !== "admin") return showToast("Akses admin diperlukan.", "warning");
       const button = document.getElementById("btn-sync-indosmm");
       try {
-        button.disabled = true;
-        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengambil layanan...';
-        const result = await callIndosmmBackend({ action: "services" });
-        indosmmServices = Array.isArray(result.services) ? result.services : [];
-        indosmmFilteredServices = [...indosmmServices];
-        indosmmVisibleLimit = 40;
-        renderIndosmmServices();
-        showToast(`Berhasil memuat ${indosmmServices.length} layanan IndoSMM.`);
+        if (button) {
+          button.disabled = true;
+          button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sinkronisasi...';
+        }
+        if (indosmmAutoSyncInFlight) await indosmmAutoSyncInFlight;
+        else {
+          const stats = await fetchAndReconcileIndosmmCatalog();
+          showToast(`Sinkronisasi IndoSMM selesai: ${formatSupplierSyncSummary(stats)}.`);
+        }
       } catch (error) {
         console.error("Sinkronisasi IndoSMM gagal:", error);
-        showToast("Gagal mengambil layanan: " + error.message, "warning");
+        showToast("Gagal sinkronisasi: " + error.message, "warning");
       } finally {
-        button.disabled = false;
-        button.innerHTML = '<i class="fa-solid fa-rotate"></i> Sinkronkan Layanan';
+        if (button) {
+          button.disabled = false;
+          button.innerHTML = '<i class="fa-solid fa-rotate"></i> Sinkronkan Layanan';
+        }
       }
     };
 
@@ -1833,9 +2120,13 @@
       const name = String(service.name || `Layanan IndoSMM ${serviceId}`).trim();
       const platform = inferSupplierPlatform(`${service.category || ""} ${name}`);
       const category = inferSupplierService(name);
+      const targetRegion = inferTargetRegion(`${name} ${service.category || ""}`);
       const payload = {
         platform,
         service: category,
+        serviceType: category,
+        targetRegion,
+        serviceCategory: buildProductCategory(category, targetRegion),
         name,
         description: `Batas pemesanan: ${min.toLocaleString("id-ID")}–${max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan"} unit.`,
         baseQuantity: 1000,
@@ -2077,6 +2368,8 @@ async function loadUserProfileAndListeners(user) {
     }
 
     updateAuthUI(currentUserProfile);
+    const monitoringMenuButton = document.getElementById('global-menu-monitoring');
+    if (monitoringMenuButton) monitoringMenuButton.classList.toggle('hidden', isAdmin);
     if (unsubWalletProfile) unsubWalletProfile();
     unsubWalletProfile = onSnapshot(getUserDocRef(user.uid), (profileSnap) => {
       if (profileSnap.exists()) {
@@ -2088,6 +2381,13 @@ async function loadUserProfileAndListeners(user) {
     }, (error) => console.error('Gagal memantau saldo:', error));
     subscribePublicProducts();
     subscribeOrdersAndCustomers();
+
+    // Login admin dapat membuka dashboard sebelum profil selesai dimuat.
+    // Jalankan sinkronisasi setelah klaim admin dan profil Firestore terverifikasi.
+    const adminDashboard = document.getElementById("view-admin-dashboard");
+    if (isAdmin && adminDashboard && !adminDashboard.classList.contains("hidden")) {
+      autoSyncIndosmmCatalogOnDashboardOpen();
+    }
 
   } catch (error) {
     console.error("Gagal memuat profil pengguna:", error);
@@ -2355,8 +2655,13 @@ if (!isAdmin) {
       const headerDashLabel = document.getElementById('header-dashboard-label');
       const navDashLink = document.getElementById('nav-dashboard-link');
       const navDashText = document.getElementById('nav-dashboard-text');
+      const globalMenuTrigger = document.getElementById('global-menu-trigger');
+      const globalMenuOrders = document.getElementById('global-menu-orders');
 
       if (profile) {
+        globalMenuTrigger?.classList.remove('hidden');
+        globalMenuTrigger?.classList.add('flex');
+        if (globalMenuOrders) globalMenuOrders.classList.toggle('hidden', profile.role === 'admin');
         authBtnText.textContent = 'Logout';
         authBtnIcon.className = 'fa-solid fa-right-from-bracket';
         
@@ -2374,6 +2679,9 @@ if (!isAdmin) {
           document.getElementById('cust-welcome-text').textContent = `Halo, ${profile.name} (${profile.email})`;
         }
       } else {
+        globalMenuTrigger?.classList.add('hidden');
+        globalMenuTrigger?.classList.remove('flex');
+        closeCustomerMenu();
         authBtnText.textContent = 'Login';
         authBtnIcon.className = 'fa-regular fa-user';
         headerDashBtn.classList.add('hidden');
@@ -2416,6 +2724,10 @@ if (!isAdmin) {
 
       if (viewName === 'customer-dashboard') {
         viewCust.classList.remove('hidden');
+        document.getElementById('customer-orders-view')?.classList.add('hidden');
+        document.getElementById('customer-monitoring-view')?.classList.add('hidden');
+        document.getElementById('customer-home-content')?.classList.remove('hidden');
+        closeCustomerMenu();
         renderCustomerOrders();
       } else if (viewName === 'admin-dashboard') {
         viewAdmin.classList.remove('hidden');
@@ -2423,6 +2735,7 @@ if (!isAdmin) {
         renderAdminProducts();
         renderAdminCustomers();
         renderAdminDeposits();
+        autoSyncIndosmmCatalogOnDashboardOpen();
       } else {
         viewStore.classList.remove('hidden');
       }
@@ -2582,7 +2895,7 @@ window.submitCartOrdersToFirestore = async function() {
             productId: item.product.id,
             productName: item.product.name,
             platform: item.product.platform,
-            service: item.product.service,
+            service: getProductCategoryLabel(item.product),
             quantity: item.quantity,
             baseQuantity: item.product.baseQuantity || 1,
             price: amount,
@@ -2737,6 +3050,132 @@ window.submitCartOrdersToFirestore = async function() {
     };
 
     // =========================================================================
+    // MENU PELANGGAN & NAVIGASI RIWAYAT
+    // =========================================================================
+    window.toggleCustomerMenu = function() {
+      const overlay = document.getElementById('customer-menu-overlay');
+      const trigger = document.getElementById('global-menu-trigger');
+      if (!overlay) return;
+      const opening = overlay.classList.contains('hidden');
+      overlay.classList.toggle('hidden', !opening);
+      trigger?.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    };
+    window.closeCustomerMenu = function() {
+      document.getElementById('customer-menu-overlay')?.classList.add('hidden');
+      document.getElementById('global-menu-trigger')?.setAttribute('aria-expanded', 'false');
+    };
+    let customerMonitoringTimer = null;
+    let customerMonitoringBusy = false;
+    let customerMonitoringResults = [];
+    function stopCustomerMonitoringTimer() {
+      if (customerMonitoringTimer) clearInterval(customerMonitoringTimer);
+      customerMonitoringTimer = null;
+    }
+    window.openCustomerOrders = function() {
+      closeCustomerMenu();
+      stopCustomerMonitoringTimer();
+      document.getElementById('customer-home-content')?.classList.add('hidden');
+      document.getElementById('customer-monitoring-view')?.classList.add('hidden');
+      document.getElementById('customer-orders-view')?.classList.remove('hidden');
+      renderCustomerOrders();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.showCustomerHome = function() {
+      stopCustomerMonitoringTimer();
+      document.getElementById('customer-orders-view')?.classList.add('hidden');
+      document.getElementById('customer-monitoring-view')?.classList.add('hidden');
+      document.getElementById('customer-home-content')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    function renderCustomerMonitoring() {
+      const list = document.getElementById('customer-monitoring-list');
+      if (!list) return;
+      const items = customerMonitoringResults;
+      const done = items.filter(x => /completed|selesai/i.test(x.status || '')).length;
+      const problem = items.filter(x => x.error || /partial|cancel|gagal/i.test(x.status || '')).length;
+      const running = items.filter(x => /pending|processing|progress/i.test(x.status || '')).length;
+      document.getElementById('monitor-count-total').textContent = items.length;
+      document.getElementById('monitor-count-completed').textContent = done;
+      document.getElementById('monitor-count-running').textContent = running;
+      document.getElementById('monitor-count-problem').textContent = problem;
+      if (!items.length) {
+        list.innerHTML = '<div class="rounded-2xl border border-slate-700 bg-navy-900 p-5 text-center text-sm text-slate-400">Belum ada pesanan supplier yang dapat dimonitor.</div>';
+        return;
+      }
+      list.innerHTML = items.map(x => {
+        const status = x.error ? 'Belum dapat diperiksa' : (x.status || 'Tidak diketahui');
+        const statusLower = status.toLowerCase();
+        const color = /completed|selesai/.test(statusLower) ? 'bg-emerald-500/15 text-emerald-300' : /partial/.test(statusLower) ? 'bg-amber-500/15 text-amber-300' : /cancel|error|gagal/.test(statusLower) ? 'bg-red-500/15 text-red-300' : 'bg-blue-500/15 text-blue-300';
+        const progress = x.progress == null ? null : Math.max(0,Math.min(100,Number(x.progress)));
+        return `<article class="rounded-2xl border border-blue-500/20 bg-navy-900 p-4">
+          <div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-[10px] text-slate-500">ID Pesanan: ${escapeHtml(x.storeOrderId || '')}</p><h3 class="font-bold text-white text-sm mt-1 break-words">${escapeHtml(x.productName || 'Layanan')}</h3></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${color}">${escapeHtml(status)}</span></div>
+          ${x.error ? `<p class="text-xs text-amber-300 mt-3">${escapeHtml(x.error)}</p>` : `<div class="grid grid-cols-2 gap-3 mt-4"><div><p class="text-[10px] text-slate-500">Jumlah</p><p class="text-sm font-bold text-white">${Number(x.quantity||0).toLocaleString('id-ID')}</p></div><div><p class="text-[10px] text-slate-500">Sisa unit</p><p class="text-sm font-bold text-white">${x.remains==null?'—':Number(x.remains).toLocaleString('id-ID')}</p></div></div><div class="mt-3"><div class="flex justify-between text-[10px] text-slate-400 mb-1"><span>Progres perkiraan</span><b>${progress==null?'—':progress+'%'}</b></div><div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:${progress==null?0:progress}%"></div></div></div>`}
+          <div class="flex items-center justify-between gap-2 border-t border-slate-800 mt-3 pt-3"><span class="text-[10px] text-slate-500">ID Layanan: ${escapeHtml(x.supplierServiceId || '—')}</span><button type="button" onclick="copyOrderId('${escapeHtml(x.supplierOrderId || '')}')" class="text-[10px] font-bold text-blue-300 border border-slate-700 rounded-lg px-2.5 py-1.5"><i class="fa-regular fa-copy mr-1"></i>Salin ID</button></div>
+        </article>`;
+      }).join('');
+    }
+    window.refreshCustomerMonitoring = async function(manual=false) {
+      if (customerMonitoringBusy || !currentUser || !auth?.currentUser) return;
+      const candidates = allOrders.filter(o => o.customerUid === currentUser.uid && o.supplierOrderId && /^\\d+$/.test(String(o.supplierOrderId))).slice(0,20);
+      customerMonitoringBusy = true;
+      const btn = document.getElementById('monitor-refresh-btn');
+      if (btn) { btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin mr-1"></i>Memeriksa'; }
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const response = await fetch('/.netlify/functions/indosmm',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({action:'customer-monitor',storeOrderIds:candidates.map(o=>o.id)})});
+        const result = await response.json().catch(()=>({}));
+        if (!response.ok || result.error) throw new Error(result.error || 'Monitoring gagal dimuat.');
+        customerMonitoringResults = result.items || [];
+        renderCustomerMonitoring();
+        document.getElementById('monitor-last-updated').textContent = 'Terakhir diperbarui: ' + new Date(result.checkedAt || Date.now()).toLocaleString('id-ID');
+        const badge=document.getElementById('monitor-live-badge'); if(badge){badge.textContent='Live';badge.className='rounded-full bg-emerald-500/10 text-emerald-300 px-3 py-1 text-xs font-bold';}
+      } catch(e) {
+        const badge=document.getElementById('monitor-live-badge'); if(badge){badge.textContent='Gangguan';badge.className='rounded-full bg-red-500/10 text-red-300 px-3 py-1 text-xs font-bold';}
+        if(manual) showToast(e.message || 'Monitoring gagal dimuat.','warning');
+      } finally {
+        customerMonitoringBusy=false;
+        if(btn){btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-rotate mr-1"></i>Perbarui';}
+      }
+    };
+    window.openCustomerMonitoring = function() {
+      closeCustomerMenu();
+      if (!currentUser || currentUserProfile?.role === 'admin') { showToast('Monitoring tersedia untuk akun pelanggan.','info'); return; }
+      document.getElementById('customer-home-content')?.classList.add('hidden');
+      document.getElementById('customer-orders-view')?.classList.add('hidden');
+      document.getElementById('customer-monitoring-view')?.classList.remove('hidden');
+      window.scrollTo({top:0,behavior:'smooth'});
+      refreshCustomerMonitoring(false);
+      stopCustomerMonitoringTimer();
+      customerMonitoringTimer=setInterval(()=>{
+        if(!document.getElementById('customer-monitoring-view')?.classList.contains('hidden')) refreshCustomerMonitoring(false);
+        else stopCustomerMonitoringTimer();
+      },60000);
+    };
+
+    window.copyOrderId = async function(value) {
+      const text = String(value || '').trim();
+      if (!text) return showToast('ID tidak tersedia.', 'warning');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const field = document.createElement('textarea');
+          field.value = text;
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand('copy');
+          field.remove();
+          if (!copied) throw new Error('Salin otomatis tidak didukung.');
+        }
+        showToast('ID berhasil disalin.', 'success');
+      } catch (error) {
+        showToast('Tidak dapat menyalin ID. Silakan salin secara manual.', 'warning');
+      }
+    };
+
+    // =========================================================================
     // RENDER DASHBOARD PELANGGAN
     // =========================================================================
     function renderCustomerOrders() {
@@ -2772,10 +3211,35 @@ container.innerHTML = myOrders.map(order => `
       </div>
 
       <h4 class="font-bold text-white text-sm sm:text-base">
-        ${order.productName}
+        ${escapeHtml(order.productName)}
       </h4>
 
-      <p class="text-xs text-royal-400 font-semibold mt-1">
+      <div class="mt-2 rounded-lg border border-blue-500/15 bg-slate-950/35 p-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">ID Pesanan Toko</p>
+            <p class="text-xs font-mono text-slate-200 break-all">${escapeHtml(order.id || '-')}</p>
+          </div>
+          <button type="button" onclick="copyOrderId('${escapeHtml(order.id || '')}')" class="shrink-0 rounded-lg border border-slate-700 px-2.5 py-1.5 text-[10px] font-semibold text-blue-300" aria-label="Salin ID pesanan toko"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+        </div>
+        ${order.supplierServiceId ? `
+        <div class="flex items-center justify-between gap-2 border-t border-slate-800 pt-2">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">ID Layanan</p>
+            <p class="text-xs font-mono text-slate-200 break-all">${escapeHtml(order.supplierServiceId)}</p>
+          </div>
+          <button type="button" onclick="copyOrderId('${escapeHtml(order.supplierServiceId)}')" class="shrink-0 rounded-lg border border-slate-700 px-2.5 py-1.5 text-[10px] font-semibold text-blue-300" aria-label="Salin ID layanan"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+        </div>
+        <div class="flex items-center justify-between gap-2 border-t border-slate-800 pt-2">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">ID Pesanan</p>
+            <p class="text-xs font-mono text-slate-200 break-all">${escapeHtml(order.supplierOrderId || 'Menunggu pengiriman ke supplier')}</p>
+          </div>
+          ${order.supplierOrderId ? `<button type="button" onclick="copyOrderId('${escapeHtml(order.supplierOrderId)}')" class="shrink-0 rounded-lg border border-slate-700 px-2.5 py-1.5 text-[10px] font-semibold text-blue-300" aria-label="Salin ID pesanan"><i class="fa-regular fa-copy mr-1"></i>Salin</button>` : ''}
+        </div>` : ''}
+      </div>
+
+      <p class="text-xs text-royal-400 font-semibold mt-2">
         Jumlah: ${Number(order.quantity || 0).toLocaleString('id-ID')} Unit
       </p>
 
@@ -3086,7 +3550,7 @@ Terima kasih telah menggunakan layanan AHLI SOSMED STORE.`;
         <div class="p-4 rounded-xl bg-navy-800/80 border border-blue-500/15 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-semibold text-royal-400">${p.platform} &bull; ${p.service}</span>
+              <span class="text-xs font-semibold text-royal-400">${escapeHtml(p.platform || 'Lainnya')} &bull; ${escapeHtml(getProductCategoryLabel(p))}</span>
               ${p.badge ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-royal-600/20 text-royal-300">${p.badge}</span>` : ''}
             </div>
             <div class="flex items-center gap-2 flex-wrap mt-2">
@@ -3099,7 +3563,7 @@ Terima kasih telah menggunakan layanan AHLI SOSMED STORE.`;
             <p class="text-xs text-slate-400 mt-3">
   Jumlah Dasar: ${Number(p.baseQuantity || 1).toLocaleString('id-ID')} Unit
 </p>
-${p.supplierServiceId ? `<p class="text-[11px] text-sky-300 mt-2">IndoSMM ID ${escapeHtml(p.supplierServiceId)} • Modal/1.000 ${formatRupiah(p.supplierRate)} • Markup 50%</p>` : ""}
+${p.supplierServiceId ? `<p class="text-[11px] text-sky-300 mt-2">IndoSMM ID ${escapeHtml(p.supplierServiceId)} • Modal/1.000 ${formatRupiah(p.supplierRate)} • Markup ${Number(p.profitMarkup ?? 50)}%</p>` : ""}
 <p class="text-base font-extrabold text-white">
   ${formatRupiah(p.price)}
 </p>
@@ -3134,10 +3598,19 @@ ${p.supplierServiceId ? `<p class="text-[11px] text-sky-300 mt-2">IndoSMM ID ${e
       }
 
       const nextStatus = product.isActive === false;
+      if (nextStatus && product.supplierAvailable === false) {
+        showToast("Layanan ini sedang tidak tersedia di IndoSMM dan tidak dapat diaktifkan.", "warning");
+        return;
+      }
+      if (nextStatus && product.supplierSyncStatus === "unsupported_type") {
+        showToast("Tipe layanan supplier ini belum didukung untuk pemesanan otomatis.", "warning");
+        return;
+      }
       try {
         const productRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', productId);
-        await updateDoc(productRef, { isActive: nextStatus });
+        await updateDoc(productRef, { isActive: nextStatus, adminDisabled: !nextStatus });
         product.isActive = nextStatus;
+        product.adminDisabled = !nextStatus;
         renderAdminProducts();
         renderProducts();
         showToast(nextStatus ? "Produk berhasil diaktifkan." : "Produk berhasil dinonaktifkan.");
@@ -3182,7 +3655,9 @@ window.openProductFormModal = function(productId = null) {
     titleEl.textContent = 'Edit Produk Layanan';
     editIdEl.value = prod.id;
     document.getElementById('prod-platform').value = prod.platform;
-    document.getElementById('prod-service').value = prod.service;
+    document.getElementById('prod-service').value = getProductServiceType(prod);
+    const storedRegion = String(prod.targetRegion || getProductTargetRegion(prod));
+    document.getElementById('prod-target-region').value = ["Indonesia", "Luar", "Umum"].includes(storedRegion) ? storedRegion : "auto";
     document.getElementById('prod-name').value = prod.name;
     document.getElementById('prod-desc').value = prod.description;
     document.getElementById('prod-base-quantity').value = prod.baseQuantity || 1;
@@ -3193,6 +3668,7 @@ window.openProductFormModal = function(productId = null) {
     editIdEl.value = '';
     document.getElementById('prod-platform').value = 'Instagram';
     document.getElementById('prod-service').value = 'Followers';
+    document.getElementById('prod-target-region').value = 'auto';
     document.getElementById('prod-name').value = '';
     document.getElementById('prod-desc').value = '';
     document.getElementById('prod-base-quantity').value = 1000;
@@ -3200,6 +3676,7 @@ window.openProductFormModal = function(productId = null) {
     document.getElementById('prod-badge').value = '';
   }
 
+  window.updateProductCategoryPreview();
   modal.classList.remove('hidden');
   modal.classList.add('flex');
 };
@@ -3231,11 +3708,23 @@ window.saveProductForm = async function(event) {
     return;
   }
 
+  const productName = document.getElementById('prod-name').value.trim();
+  const productDescription = document.getElementById('prod-desc').value.trim();
+  const serviceType = document.getElementById('prod-service').value;
+  const regionMode = document.getElementById('prod-target-region').value || 'auto';
+  const targetRegion = regionMode === 'auto'
+    ? inferTargetRegion(`${productName} ${productDescription}`)
+    : regionMode;
+  const serviceCategory = buildProductCategory(serviceType, targetRegion);
+
   const payload = {
     platform: document.getElementById('prod-platform').value,
-    service: document.getElementById('prod-service').value,
-    name: document.getElementById('prod-name').value.trim(),
-    description: document.getElementById('prod-desc').value.trim(),
+    service: serviceType,
+    serviceType,
+    targetRegion,
+    serviceCategory,
+    name: productName,
+    description: productDescription,
     baseQuantity: baseQuantity,
     price: basePrice,
     badge: document.getElementById('prod-badge').value.trim(),
@@ -3341,11 +3830,12 @@ function getActiveCatalogProducts() {
   return products.filter(item => {
     if (item.isActive === false) return false;
     const matchPlatform = selectedPlatform === 'Semua' || String(item.platform || 'Lainnya') === selectedPlatform;
-    const matchService = selectedService === 'Semua' || String(item.service || 'Lainnya') === selectedService;
+    const matchService = selectedService === 'Semua' || getProductCategoryLabel(item) === selectedService;
     const description = getCustomerFacingProductDescription(item);
     const matchSearch = !queryText ||
       String(item.name || '').toLowerCase().includes(queryText) ||
       String(item.service || '').toLowerCase().includes(queryText) ||
+      getProductCategoryLabel(item).toLowerCase().includes(queryText) ||
       String(item.platform || '').toLowerCase().includes(queryText) ||
       String(description || '').toLowerCase().includes(queryText);
     return matchPlatform && matchService && matchSearch;
@@ -3385,7 +3875,7 @@ function renderSelectedCatalogService(product, resetFields = false) {
   panel?.classList.remove('hidden');
 
   document.getElementById('selected-service-platform').textContent = product.platform || 'Lainnya';
-  document.getElementById('selected-service-category').textContent = product.service || 'Lainnya';
+  document.getElementById('selected-service-category').textContent = getProductCategoryLabel(product);
   document.getElementById('selected-service-name').textContent = product.name || 'Layanan';
   document.getElementById('selected-service-description').textContent = getCustomerFacingProductDescription(product) || 'Layanan siap dipesan.';
 
@@ -3420,7 +3910,7 @@ function renderProducts() {
   const filtered = getActiveCatalogProducts();
   const categories = [...new Set(products
     .filter(item => item.isActive !== false && (selectedPlatform === 'Semua' || String(item.platform || 'Lainnya') === selectedPlatform))
-    .map(item => String(item.service || 'Lainnya').trim() || 'Lainnya'))]
+    .map(item => getProductCategoryLabel(item)))]
     .sort((a, b) => a.localeCompare(b, 'id'));
 
   if (selectedService !== 'Semua' && !categories.includes(selectedService)) selectedService = 'Semua';
@@ -3534,9 +4024,14 @@ window.renderServicePickerResults = function(value = '') {
 
   const filtered = getActiveCatalogProducts().filter(product => {
     if (!servicePickerQuery) return true;
-    const haystack = [product.name, product.platform, product.service, getCustomerFacingProductDescription(product)]
+    const haystack = [product.name, product.platform, product.service, getProductCategoryLabel(product), getCustomerFacingProductDescription(product)]
       .map(value => String(value || '').toLowerCase()).join(' ');
     return haystack.includes(servicePickerQuery);
+  }).sort((a, b) => {
+    // Urutkan berdasarkan harga per 1.000 unit, termurah terlebih dahulu.
+    const priceDifference = getCatalogUnitRate(a) - getCatalogUnitRate(b);
+    if (priceDifference !== 0) return priceDifference;
+    return String(a.name || '').localeCompare(String(b.name || ''), 'id');
   });
 
   if (countLabel) countLabel.textContent = filtered.length
@@ -3565,7 +4060,7 @@ window.renderServicePickerResults = function(value = '') {
         <span class="min-w-0 flex-1">
           <span class="mb-1 flex flex-wrap items-center gap-1.5">
             <span class="rounded-md bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold text-blue-200">${escapeHtml(product.platform || 'Lainnya')}</span>
-            <span class="rounded-md bg-cyan-500/10 px-2 py-0.5 text-[10px] font-bold text-cyan-200">${escapeHtml(product.service || 'Layanan')}</span>
+            <span class="rounded-md bg-cyan-500/10 px-2 py-0.5 text-[10px] font-bold text-cyan-200">${escapeHtml(getProductCategoryLabel(product))}</span>
           </span>
           <span class="service-picker-item-name">${escapeHtml(product.name || 'Layanan')}</span>
           <span class="service-picker-item-meta"><span>Min. ${min.toLocaleString('id-ID')}</span><span>•</span><span>Maks. ${max > 0 ? max.toLocaleString('id-ID') : 'Sesuai ketentuan'}</span></span>
@@ -3700,7 +4195,7 @@ window.openOrderModal = function(productId) {
   const product = products.find(item => String(item.id) === String(productId));
   if (!product) return;
   selectedPlatform = product.platform || 'Lainnya';
-  selectedService = product.service || 'Semua';
+  selectedService = getProductCategoryLabel(product);
   selectedCatalogProductId = String(product.id);
   renderProducts();
   selectCatalogService(product.id);
@@ -3853,7 +4348,7 @@ function updateCartUI() {
             ${item.product.platform}
           </span>
           <span class="text-xs text-slate-400">
-            ${item.product.service}
+            ${getProductCategoryLabel(item.product)}
           </span>
         </div>
 
@@ -3989,6 +4484,7 @@ function updateCartUI() {
     // Tutup picker dengan tombol Escape dan klik kategori di luar menu.
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
+        closeCustomerMenu();
         closeServicePicker();
         document.getElementById('service-category-menu')?.classList.add('hidden');
         document.getElementById('service-category-select')?.setAttribute('aria-expanded', 'false');
