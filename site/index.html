@@ -409,6 +409,79 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+
+    /* Katalog ringkas: pemilih layanan + formulir pemesanan satu panel */
+    #platform-filters .platform-btn {
+      display:flex; align-items:center; justify-content:center; gap:.45rem;
+      min-height:42px; padding:.55rem .35rem; border-radius:13px;
+      border:1px solid rgba(125,164,235,.16); background:rgba(12,23,44,.82);
+      color:#cbd5e1; font-size:11px; font-weight:700; line-height:1.1;
+      box-shadow:inset 0 1px rgba(255,255,255,.025);
+    }
+    #platform-filters .platform-btn i { font-size:15px; }
+    #platform-filters .platform-btn:hover { border-color:rgba(96,165,250,.48); background:rgba(25,43,75,.92); color:#fff; }
+    #platform-filters .platform-btn.is-selected {
+      color:#fff; border-color:rgba(147,197,253,.65);
+      background:linear-gradient(135deg,#2563eb,#1d4ed8);
+      box-shadow:0 8px 20px rgba(37,99,235,.22),inset 0 1px rgba(255,255,255,.15);
+    }
+    .catalog-input {
+      min-height:48px; border-radius:14px; border:1px solid rgba(125,164,235,.2);
+      background-color:rgba(4,11,25,.92); color:#f8fafc; font-size:13px;
+      outline:none; box-shadow:inset 0 1px rgba(255,255,255,.025); padding:.85rem 1rem;
+    }
+    .catalog-picker-trigger {
+      min-height:52px; display:flex; align-items:center; justify-content:space-between; gap:.75rem;
+      padding:.8rem 1rem; border-radius:15px; border:1px solid rgba(125,164,235,.22);
+      background:linear-gradient(135deg,rgba(10,24,47,.98),rgba(5,13,29,.98)); color:#f8fafc;
+      font-size:13px; font-weight:650; text-align:left; box-shadow:inset 0 1px rgba(255,255,255,.035);
+      transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    .catalog-picker-trigger:hover, .catalog-picker-trigger:focus-visible {
+      border-color:rgba(96,165,250,.72); box-shadow:0 0 0 4px rgba(59,130,246,.11); outline:none;
+    }
+    .catalog-category-menu {
+      position:absolute; z-index:45; top:calc(100% + .45rem); left:0; right:0; max-height:250px; overflow:auto;
+      padding:.45rem; border:1px solid rgba(96,165,250,.24); border-radius:16px;
+      background:rgba(7,16,34,.98); box-shadow:0 20px 45px rgba(0,0,0,.48); backdrop-filter:blur(16px);
+    }
+    .catalog-category-option {
+      width:100%; display:flex; align-items:center; text-align:left; padding:.72rem .8rem; border-radius:11px;
+      color:#cbd5e1; font-size:13px; font-weight:600; background:transparent;
+    }
+    .catalog-category-option:hover, .catalog-category-option.is-active { background:rgba(37,99,235,.18); color:#bfdbfe; }
+    .service-picker-overlay {
+      position:fixed; inset:0; z-index:80; display:flex; align-items:flex-end; justify-content:center;
+      padding:1rem .75rem max(.75rem,env(safe-area-inset-bottom)); background:rgba(0,0,0,.78); backdrop-filter:blur(9px);
+    }
+    .service-picker-overlay.hidden { display:none; }
+    .service-picker-sheet {
+      width:min(100%,650px); max-height:min(84dvh,760px); display:flex; flex-direction:column; overflow:hidden;
+      padding:1rem; border:1px solid rgba(96,165,250,.28); border-radius:24px;
+      background:linear-gradient(155deg,#111f3a 0%,#081326 58%,#050b18 100%);
+      box-shadow:0 25px 80px rgba(0,0,0,.65),0 0 35px rgba(37,99,235,.12);
+      animation:catalogFadeIn .18s ease-out;
+    }
+    .service-picker-handle { width:42px; height:4px; border-radius:99px; margin:0 auto 1rem; background:rgba(148,163,184,.45); }
+    .picker-close-btn { width:38px; height:38px; flex:none; border:1px solid rgba(148,163,184,.17); border-radius:12px; background:rgba(255,255,255,.05); color:#cbd5e1; }
+    .service-picker-results { min-height:110px; overflow-y:auto; overscroll-behavior:contain; padding-right:2px; }
+    .service-picker-item {
+      width:100%; display:block; margin-bottom:.55rem; padding:.85rem .9rem; border:1px solid rgba(125,164,235,.14);
+      border-radius:15px; text-align:left; background:rgba(6,15,31,.72); color:#e2e8f0; transition:.16s ease;
+    }
+    .service-picker-item:hover, .service-picker-item:focus-visible { outline:none; border-color:rgba(96,165,250,.55); background:rgba(30,58,112,.42); }
+    .service-picker-item.is-current { border-color:rgba(96,165,250,.58); background:rgba(37,99,235,.15); }
+    .service-picker-item-name { display:block; font-size:13px; font-weight:750; line-height:1.45; color:#f8fafc; }
+    .service-picker-item-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .6rem; margin-top:.45rem; font-size:10px; color:#94a3b8; }
+    .service-picker-item-price { margin-left:auto; color:#93c5fd; font-size:12px; font-weight:800; white-space:nowrap; }
+    #catalog-selected-service { animation:catalogFadeIn .22s ease-out; }
+    @keyframes catalogFadeIn { from {opacity:0; transform:translateY(5px)} to {opacity:1; transform:translateY(0)} }
+    @media(max-width:380px) {
+      #platform-filters .platform-btn { font-size:10px; min-height:40px; }
+      #platform-filters .platform-btn i { font-size:14px; }
+      #catalog-order-panel { padding:.85rem; }
+    }
+
   </style>
 
 </head>
@@ -536,189 +609,245 @@
       </div>
     </section>
 
-    <!-- KATEGORI PLATFORM & LAYANAN -->
-    <main id="katalog" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
-            <span class="w-1.5 h-6 rounded-full bg-royal-500 inline-block"></span>
-            Katalog Layanan Sosmed
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            Pilih platform dan kategori layanan yang sesuai dengan kebutuhan akun Anda.
-          </p>
+    <!-- KATALOG & FORM PEMESANAN RINGKAS -->
+    <main id="katalog" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div class="mb-5 sm:mb-7">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-600/15 border border-royal-500/25 text-royal-300 text-[11px] font-bold tracking-wide mb-3">
+          <i class="fa-solid fa-bolt"></i> PEMESANAN LAYANAN
         </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Pilih Layanan Favorit Anda</h2>
+        <p class="text-sm text-slate-400 mt-2">Cari layanan, periksa detailnya, lalu masukkan target dan jumlah pesanan.</p>
+      </div>
 
-        <div class="relative w-full md:w-72">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-          <input 
-            type="text" 
+      <section id="catalog-order-panel" class="rounded-3xl border border-blue-400/15 bg-gradient-to-br from-[#101d36]/95 via-[#0b1428]/98 to-[#071020] p-4 sm:p-6 shadow-2xl shadow-blue-950/20">
+        <!-- Search -->
+        <div class="relative mb-5">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input
+            type="search"
             id="search-input"
             oninput="handleSearch(this.value)"
-            placeholder="Cari layanan (misal: Followers)..." 
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-navy-800 border border-blue-500/20 focus:border-royal-500 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors"
+            placeholder="Cari layanan, misalnya Followers, Likes, Views..."
+            autocomplete="off"
+            class="w-full min-h-12 rounded-2xl border border-blue-400/15 bg-[#050c1b]/90 pl-11 pr-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-400/60 focus:ring-4 focus:ring-blue-500/10"
           />
         </div>
-      </div>
 
-      
-<!-- Filter 1: Kategori Platform -->
-<div class="mb-5">
-  <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
-    1. Pilih Platform
-  </span>
-
-  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="platform-filters">
-
-    <button onclick="filterByPlatform('Semua')" data-platform="Semua"
-      class="platform-btn active-platform px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-royal-600 text-white shadow-lg shadow-blue-600/25 border border-royal-400/50">
-      <i class="fa-solid fa-layer-group"></i>
-      <span>Semua</span>
-    </button>
-
-    <button onclick="filterByPlatform('Instagram')" data-platform="Instagram"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-instagram text-pink-500 text-base"></i>
-      <span>Instagram</span>
-    </button>
-
-    <button onclick="filterByPlatform('TikTok')" data-platform="TikTok"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-tiktok text-cyan-400 text-base"></i>
-      <span>TikTok</span>
-    </button>
-
-    <button onclick="filterByPlatform('YouTube')" data-platform="YouTube"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-youtube text-red-500 text-base"></i>
-      <span>YouTube</span>
-    </button>
-
-    <button onclick="filterByPlatform('Facebook')" data-platform="Facebook"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-facebook text-blue-500 text-base"></i>
-      <span>Facebook</span>
-    </button>
-
-    <button onclick="filterByPlatform('Telegram')" data-platform="Telegram"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-telegram text-sky-400 text-base"></i>
-      <span>Telegram</span>
-    </button>
-
-    <button onclick="filterByPlatform('Shopee')" data-platform="Shopee"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-solid fa-bag-shopping text-orange-400 text-base"></i>
-      <span>Shopee</span>
-    </button>
-
-    <button onclick="filterByPlatform('WhatsApp')" data-platform="WhatsApp"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-whatsapp text-green-400 text-base"></i>
-      <span>WhatsApp</span>
-    </button>
-
-    <button onclick="filterByPlatform('Spotify')" data-platform="Spotify"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-spotify text-green-400 text-base"></i>
-      <span>Spotify</span>
-    </button>
-
-    <button onclick="filterByPlatform('X')" data-platform="X"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-x-twitter text-slate-200 text-base"></i>
-      <span>X</span>
-    </button>
-
-    <button onclick="filterByPlatform('Threads')" data-platform="Threads"
-      class="platform-btn px-3 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15">
-      <i class="fa-brands fa-threads text-slate-200 text-base"></i>
-      <span>Threads</span>
-    </button>
-
-  </div>
-</div>
-
-
-      <!-- Filter 2: Kategori Layanan -->
-      <div class="mb-8">
-        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
-          2. Pilih Kategori Layanan
-        </span>
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" id="service-filters">
-          <button 
-            onclick="filterByService('Semua')" 
-            data-service="Semua"
-            class="service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-royal-600/20 text-royal-400 border border-royal-500"
-          >
-            Semua Layanan
-          </button>
-          <button 
-            onclick="filterByService('Followers')" 
-            data-service="Followers"
-            class="service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 flex items-center gap-1.5"
-          >
-            <i class="fa-solid fa-user-plus text-xs"></i> Followers
-          </button>
-          <button 
-            onclick="filterByService('Likes')" 
-            data-service="Likes"
-            class="service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 flex items-center gap-1.5"
-          >
-            <i class="fa-solid fa-heart text-xs"></i> Likes
-          </button>
-          <button 
-            onclick="filterByService('Views')" 
-            data-service="Views"
-            class="service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 flex items-center gap-1.5"
-          >
-            <i class="fa-solid fa-eye text-xs"></i> Views
-          </button>
-          <button 
-            onclick="filterByService('Shares')" 
-            data-service="Shares"
-            class="service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 flex items-center gap-1.5"
-          >
-            <i class="fa-solid fa-share text-xs"></i> Shares
-          </button>
-          <button 
-            onclick="filterByService('Repost')" 
-            data-service="Repost"
-            class="service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 flex items-center gap-1.5"
-          >
-            <i class="fa-solid fa-retweet text-xs"></i> Repost
-          </button>
-          <button 
-            onclick="filterByService('Save')" 
-            data-service="Save"
-            class="service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 flex items-center gap-1.5"
-          >
-            <i class="fa-solid fa-bookmark text-xs"></i> Save
-          </button>
+        <!-- Platform -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-300">1. Pilih Platform</label>
+            <span id="catalog-platform-hint" class="text-[11px] text-slate-500">Semua platform</span>
+          </div>
+          <div id="platform-filters" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+            <button type="button" onclick="filterByPlatform('Semua')" data-platform="Semua" aria-pressed="true" class="platform-btn is-selected">
+              <i class="fa-solid fa-layer-group"></i><span>Semua</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('Instagram')" data-platform="Instagram" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-instagram text-pink-400"></i><span>Instagram</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('TikTok')" data-platform="TikTok" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-tiktok text-cyan-300"></i><span>TikTok</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('YouTube')" data-platform="YouTube" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-youtube text-red-400"></i><span>YouTube</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('Facebook')" data-platform="Facebook" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-facebook text-blue-400"></i><span>Facebook</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('Telegram')" data-platform="Telegram" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-telegram text-sky-400"></i><span>Telegram</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('Shopee')" data-platform="Shopee" aria-pressed="false" class="platform-btn">
+              <i class="fa-solid fa-bag-shopping text-orange-400"></i><span>Shopee</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('WhatsApp')" data-platform="WhatsApp" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-whatsapp text-emerald-400"></i><span>WhatsApp</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('Spotify')" data-platform="Spotify" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-spotify text-green-400"></i><span>Spotify</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('X')" data-platform="X" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-x-twitter"></i><span>X</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('Threads')" data-platform="Threads" aria-pressed="false" class="platform-btn">
+              <i class="fa-brands fa-threads"></i><span>Threads</span>
+            </button>
+            <button type="button" onclick="filterByPlatform('Lainnya')" data-platform="Lainnya" aria-pressed="false" class="platform-btn">
+              <i class="fa-solid fa-ellipsis"></i><span>Lainnya</span>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <!-- GRID KARTU PRODUK -->
-      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        <!-- Kartu produk dirender secara dinamis dari Firestore / default -->
-      </div>
-
-      <!-- State Kosong -->
-      <div id="empty-state" class="hidden text-center py-16 px-4 bg-navy-800/40 rounded-2xl border border-blue-500/10">
-        <div class="w-14 h-14 rounded-full bg-navy-700 text-royal-400 flex items-center justify-center mx-auto mb-4 text-xl">
-          <i class="fa-solid fa-box-open"></i>
+        <!-- Category + service pickers: custom UI agar tidak memunculkan dropdown bawaan Android -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div class="relative">
+            <label for="service-category-select" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">2. Pilih Kategori Layanan</label>
+            <button type="button" id="service-category-select" onclick="toggleCategoryPicker()" aria-expanded="false" aria-controls="service-category-menu" class="catalog-picker-trigger w-full">
+              <span class="flex min-w-0 items-center gap-3"><i class="fa-solid fa-list-check text-blue-300"></i><span id="service-category-label" class="truncate">Semua Kategori</span></span>
+              <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+            </button>
+            <div id="service-category-menu" class="catalog-category-menu hidden" role="listbox" aria-label="Pilih kategori layanan">
+              <button type="button" class="catalog-category-option is-active" data-category="Semua" onclick="filterByService(this.dataset.category)">Semua Kategori</button>
+            </div>
+          </div>
+          <div>
+            <label for="service-select" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">3. Pilih Layanan</label>
+            <button type="button" id="service-select" onclick="openServicePicker()" aria-haspopup="dialog" class="catalog-picker-trigger w-full text-left">
+              <span class="flex min-w-0 items-center gap-3"><i class="fa-solid fa-bolt text-blue-300"></i><span id="service-select-label" class="truncate">Pilih layanan terlebih dahulu</span></span>
+              <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+            </button>
+          </div>
         </div>
-        <h3 class="text-lg font-bold text-white">Layanan Tidak Ditemukan</h3>
-        <p class="text-sm text-slate-400 mt-1 max-w-md mx-auto">
-          Coba ubah filter platform, kategori layanan, atau kata kunci pencarian Anda.
-        </p>
-        <button 
-          onclick="resetFilters()" 
-          class="mt-5 px-5 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-500 text-white text-sm font-semibold transition-colors cursor-pointer"
-        >
-          Reset Semua Filter
-        </button>
-      </div>
+
+        <!-- Modal pencarian layanan custom -->
+        <div id="service-picker-overlay" class="service-picker-overlay hidden" onclick="closeServicePicker()" aria-hidden="true">
+          <section class="service-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="service-picker-title" onclick="event.stopPropagation()">
+            <div class="service-picker-handle"></div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-[.16em] text-blue-300">KATALOG LAYANAN</span>
+                <h3 id="service-picker-title" class="mt-1 text-lg font-extrabold text-white">Pilih layanan</h3>
+                <p id="service-picker-count" class="mt-1 text-xs text-slate-400">Cari nama layanan yang kamu butuhkan.</p>
+              </div>
+              <button type="button" onclick="closeServicePicker()" aria-label="Tutup daftar layanan" class="picker-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="relative mb-3">
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input id="service-picker-search" type="search" autocomplete="off" oninput="renderServicePickerResults(this.value)" placeholder="Cari layanan, misalnya TikTok Views..." class="catalog-input w-full pl-11 pr-4" />
+            </div>
+            <div id="service-picker-results" class="service-picker-results" role="listbox" aria-label="Hasil layanan">
+              <div class="p-5 text-center text-sm text-slate-400">Memuat layanan...</div>
+            </div>
+            <div class="pt-3 mt-3 border-t border-white/10 flex items-center justify-between gap-3">
+              <span class="text-[10px] text-slate-500">Pilih layanan untuk melihat detail dan harga.</span>
+              <button type="button" onclick="closeServicePicker()" class="text-xs font-bold text-blue-300">Tutup</button>
+            </div>
+          </section>
+        </div>
+
+        <div id="catalog-empty" class="hidden rounded-2xl border border-amber-400/20 bg-amber-500/5 px-4 py-6 text-center">
+          <i class="fa-solid fa-magnifying-glass text-2xl text-amber-300 mb-2"></i>
+          <p class="font-semibold text-white">Layanan tidak ditemukan</p>
+          <p class="text-xs text-slate-400 mt-1">Coba kata kunci atau platform yang berbeda.</p>
+          <button type="button" onclick="resetFilters()" class="mt-3 rounded-xl border border-blue-400/25 bg-blue-500/10 px-4 py-2 text-xs font-bold text-blue-200">Reset pencarian</button>
+        </div>
+
+        <!-- Selected service details + inline order form -->
+        <section id="catalog-selected-service" class="hidden mt-5 overflow-hidden rounded-2xl border border-blue-400/25 bg-[#071226]/90">
+          <div class="border-b border-blue-400/15 bg-gradient-to-r from-blue-500/10 via-transparent to-cyan-400/5 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="selected-service-platform" class="rounded-lg border border-blue-400/20 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-200">Platform</span>
+              <span id="selected-service-category" class="rounded-lg border border-cyan-400/20 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-bold text-cyan-200">Kategori</span>
+            </div>
+            <h3 id="selected-service-name" class="text-base sm:text-lg font-extrabold leading-snug text-white">Nama Layanan</h3>
+            <p id="selected-service-description" class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-300">Deskripsi layanan.</p>
+            <div class="mt-4 grid grid-cols-2 gap-2">
+              <div class="rounded-xl border border-white/5 bg-white/[.035] px-3 py-2.5">
+                <span class="block text-[10px] uppercase tracking-wide text-slate-500">Batas Pesanan</span>
+                <strong id="selected-service-limits" class="mt-1 block text-xs sm:text-sm text-slate-200">-</strong>
+              </div>
+              <div class="rounded-xl border border-white/5 bg-white/[.035] px-3 py-2.5">
+                <span class="block text-[10px] uppercase tracking-wide text-slate-500">Harga per 1.000</span>
+                <strong id="selected-service-rate" class="mt-1 block text-xs sm:text-sm text-blue-300">-</strong>
+              </div>
+            </div>
+            <div id="selected-service-flags" class="mt-3 flex flex-wrap gap-2"></div>
+          </div>
+
+          <form id="catalog-order-form" onsubmit="submitCatalogOrderToCart(event)" class="space-y-4 p-4 sm:p-5">
+            <div>
+              <label id="catalog-target-label" for="catalog-target-input" class="mb-2 block text-xs font-bold text-slate-200">
+                <i class="fa-solid fa-link mr-1 text-blue-300"></i> Username / Link Target <span class="text-red-400">*</span>
+              </label>
+              <input type="text" id="catalog-target-input" required autocomplete="off" placeholder="Pilih layanan terlebih dahulu" class="catalog-input w-full" />
+              <p id="catalog-target-help" class="mt-2 text-[11px] leading-relaxed text-slate-500">Masukkan target sesuai jenis layanan.</p>
+            </div>
+
+            <div>
+              <label for="catalog-order-quantity" class="mb-2 block text-xs font-bold text-slate-200">
+                <i class="fa-solid fa-hashtag mr-1 text-blue-300"></i> Jumlah Pesanan
+              </label>
+              <input type="number" id="catalog-order-quantity" required min="1" step="1" inputmode="numeric" oninput="updateCatalogOrderPrice()" placeholder="Masukkan jumlah pesanan" class="catalog-input w-full" />
+              <p id="catalog-quantity-help" class="mt-2 text-[11px] text-slate-500">Masukkan jumlah sesuai batas layanan.</p>
+            </div>
+
+            <div class="rounded-2xl border border-blue-400/25 bg-gradient-to-r from-blue-950/90 to-[#101d36] p-4">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Perkiraan Total Biaya</span>
+                  <strong id="catalog-order-price" class="mt-1 block text-xl sm:text-2xl font-extrabold tracking-tight text-blue-300">Masukkan jumlah pesanan</strong>
+                </div>
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-300/15 bg-blue-400/10 text-blue-300">
+                  <i class="fa-solid fa-wallet text-xl"></i>
+                </div>
+              </div>
+              <p class="mt-2 text-[10px] text-slate-500">Harga akhir dihitung otomatis berdasarkan jumlah yang Anda masukkan.</p>
+            </div>
+
+            <button id="catalog-add-cart-btn" type="submit" class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/20 transition hover:from-blue-500 hover:to-blue-600">
+              <i class="fa-solid fa-cart-plus"></i> Masukkan Keranjang
+            </button>
+            <p class="text-center text-[10px] text-slate-500">Tidak perlu memberikan password akun media sosial.</p>
+          </form>
+        </section>
+
+        <div class="mt-4 flex items-center justify-between gap-3 border-t border-white/5 pt-3">
+          <span id="catalog-result-count" class="text-[11px] text-slate-500">Memuat katalog layanan...</span>
+          <button type="button" onclick="resetFilters()" class="shrink-0 text-[11px] font-semibold text-blue-300 hover:text-white">Reset filter</button>
+        </div>
+      </section>
+
+      <!-- Compatibility placeholder: catalog products are now shown through dropdowns, not long cards. -->
+      <div id="product-grid" class="hidden"></div>
+      <div id="empty-state" class="hidden"></div>
+
+      <!-- KOMUNITAS & TESTIMONI WHATSAPP -->
+      <section id="komunitas" class="mt-16 pt-12 border-t border-blue-900/30">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-600/15 border border-royal-500/30 text-royal-300 text-xs font-semibold mb-3">
+            <i class="fa-brands fa-whatsapp"></i> KOMUNITAS AHLI SOSMED STORE
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Lebih Yakin Sebelum Memesan</h2>
+          <p class="text-sm text-slate-400 mt-3 leading-relaxed">Lihat informasi dan pengalaman pelanggan, atau bergabung dengan komunitas WhatsApp kami untuk mendapatkan kabar terbaru.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+          <div class="relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950/70 to-navy-800 p-6 sm:p-7">
+            <div class="absolute -right-5 -top-6 w-28 h-28 rounded-full bg-emerald-400/10 blur-2xl"></div>
+            <div class="relative flex items-start gap-4">
+              <div class="w-12 h-12 shrink-0 rounded-xl bg-emerald-500/15 border border-emerald-400/20 text-emerald-400 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-comments"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Channel Testimoni</h3>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">Lihat ulasan dan dokumentasi transaksi yang dibagikan melalui channel testimoni kami.</p>
+              </div>
+            </div>
+            <a href="https://whatsapp.com/channel/0029VaGlGOLBvvsWlaZqBY1u" target="_blank" rel="noopener noreferrer" class="relative mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-3 text-sm font-bold text-white transition-colors">
+              <i class="fa-brands fa-whatsapp text-lg"></i> Lihat Testimoni
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </a>
+          </div>
+
+          <div class="relative overflow-hidden rounded-2xl border border-blue-500/25 bg-gradient-to-br from-blue-950/70 to-navy-800 p-6 sm:p-7">
+            <div class="absolute -right-5 -top-6 w-28 h-28 rounded-full bg-blue-400/10 blur-2xl"></div>
+            <div class="relative flex items-start gap-4">
+              <div class="w-12 h-12 shrink-0 rounded-xl bg-blue-500/15 border border-blue-400/20 text-blue-300 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Grup WhatsApp Bisnis</h3>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">Gabung bersama komunitas kami untuk mengikuti informasi layanan, promo, dan pengumuman terbaru.</p>
+              </div>
+            </div>
+            <a href="https://chat.whatsapp.com/I1t4ZPbmZiI8lK0bJ9Yiu8?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" class="relative mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-royal-600 hover:bg-royal-500 px-5 py-3 text-sm font-bold text-white transition-colors">
+              <i class="fa-brands fa-whatsapp text-lg"></i> Gabung Grup Bisnis
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </a>
+          </div>
+        </div>
+      </section>
 
       <!-- Keunggulan -->
       <section id="keunggulan" class="mt-16 pt-12 border-t border-blue-900/30">
@@ -776,6 +905,26 @@
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Logout</span>
         </button>
+      </div>
+    </div>
+
+    <!-- DOMPET / SALDO PELANGGAN -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-6">
+      <div class="lg:col-span-2 rounded-2xl border border-blue-400/25 bg-gradient-to-br from-[#10234a] to-[#071326] p-5 sm:p-6 shadow-lg">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold tracking-wider text-blue-200">SALDO AHLI SOSMED</p>
+            <p id="cust-wallet-balance" class="mt-2 text-3xl sm:text-4xl font-extrabold text-white">Rp 0</p>
+            <p class="mt-2 text-xs text-slate-300">Gunakan saldo untuk membayar pesanan di toko.</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-blue-500/20 flex items-center justify-center text-blue-300"><i class="fa-solid fa-wallet text-xl"></i></div>
+        </div>
+        <button onclick="openDepositModal()" class="mt-5 w-full sm:w-auto px-5 py-3 rounded-xl bg-royal-600 hover:bg-royal-500 text-white text-sm font-bold"><i class="fa-solid fa-plus mr-2"></i>Deposit Saldo</button>
+      </div>
+      <div class="rounded-2xl border border-slate-700/70 bg-navy-900 p-5">
+        <p class="font-bold text-white">Deposit Saya</p>
+        <p class="text-xs text-slate-400 mt-1">Lihat status pengajuan saldo Anda.</p>
+        <div id="customer-deposit-history" class="mt-3 space-y-2"><p class="text-xs text-slate-500">Memuat riwayat deposit...</p></div>
       </div>
     </div>
 
@@ -884,6 +1033,9 @@
         <i class="fa-solid fa-cloud-arrow-down"></i>
         <span>Supplier IndoSMM</span>
       </button>
+      <button onclick="switchAdminTab('deposits')" id="admin-tab-deposits" class="px-4 py-2.5 rounded-xl bg-navy-800 text-slate-300 hover:bg-navy-700 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 cursor-pointer">
+        <i class="fa-solid fa-wallet"></i><span>Deposit Saldo</span>
+      </button>
       <button onclick="switchAdminTab('customers')" id="admin-tab-customers" class="px-4 py-2.5 rounded-xl bg-navy-800 text-slate-300 hover:bg-navy-700 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 cursor-pointer">
         <i class="fa-solid fa-users"></i>
         <span>Daftar Pelanggan</span>
@@ -960,12 +1112,36 @@
         <p class="text-sm text-slate-400 text-center py-8">Memuat daftar pelanggan...</p>
       </div>
     </div>
+
+    <!-- TAB ADMIN: VERIFIKASI DEPOSIT -->
+    <div id="admin-panel-deposits" class="hidden bg-navy-900 border border-blue-500/20 rounded-2xl overflow-hidden">
+      <div class="p-5 border-b border-slate-800">
+        <h2 class="font-bold text-white text-base sm:text-lg">Verifikasi Deposit Saldo</h2>
+        <p class="text-xs text-slate-400">Periksa nominal dan bukti QRIS. Saldo hanya bertambah setelah disetujui admin.</p>
+      </div>
+      <div id="admin-deposits-container" class="p-4 sm:p-5 space-y-3"><p class="text-sm text-slate-400 text-center py-8">Memuat pengajuan deposit...</p></div>
+    </div>
   </section>
+
+  <!-- MODAL PENGAJUAN DEPOSIT -->
+  <div id="deposit-modal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-blue-400/25 bg-[#081326] p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-extrabold text-white">Deposit Saldo</h3><button onclick="closeDepositModal()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300"><i class="fa-solid fa-xmark"></i></button></div>
+      <p class="text-sm text-slate-400 mb-4">Masukkan nominal deposit, bayar melalui QRIS, lalu unggah bukti pembayaran.</p>
+      <label class="block text-xs text-slate-300 font-semibold mb-2" for="deposit-amount">Nominal Deposit (Rp)</label>
+      <input id="deposit-amount" type="number" min="10000" step="1000" inputmode="numeric" placeholder="Minimal Rp10.000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-white outline-none focus:border-blue-400" />
+      <div class="mt-4 rounded-xl bg-white p-3 text-center"><img src="./qris-ahli-sosmed.webp" alt="QRIS AHLI SOSMED STORE" class="mx-auto max-h-64 w-auto object-contain"/><p class="text-xs text-slate-600 mt-2">Scan QRIS untuk membayar deposit</p></div>
+      <label class="block text-xs text-slate-300 font-semibold mt-4 mb-2" for="deposit-proof-input">Bukti pembayaran QRIS</label>
+      <input id="deposit-proof-input" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-white" />
+      <p class="text-[11px] text-slate-500 mt-2">Minimal Rp10.000. Maksimal ukuran bukti 5 MB. Saldo diproses setelah verifikasi admin.</p>
+      <div class="flex gap-2 mt-5"><button onclick="closeDepositModal()" class="flex-1 rounded-xl bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-300">Batal</button><button id="submit-deposit-btn" onclick="submitDepositRequest()" class="flex-1 rounded-xl bg-royal-600 hover:bg-royal-500 px-4 py-3 text-sm font-bold text-white">Kirim Pengajuan</button></div>
+    </div>
+  </div>
 
   <!-- ==================== FOOTER INFORMASI TOKO ==================== -->
   <footer id="kontak" class="bg-navy-900 border-t border-blue-900/40 pt-12 pb-8 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800/80">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-8 border-b border-slate-800/80">
         <div>
           <div class="flex items-center gap-2.5 mb-4">
             <div class="w-8 h-8 rounded-lg bg-royal-600 flex items-center justify-center">
@@ -978,16 +1154,6 @@
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             Penyedia layanan optimasi dan interaksi media sosial terpercaya di Indonesia untuk kreator konten, UMKM, dan brand digital.
           </p>
-        </div>
-
-        <div>
-          <h4 class="font-bold text-white text-sm uppercase tracking-wider mb-4">Kategori Layanan</h4>
-          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-400">
-            <li><a href="#katalog" onclick="switchView('store'); filterByPlatform('Instagram')" class="hover:text-royal-400 transition-colors">Instagram Followers & Likes</a></li>
-            <li><a href="#katalog" onclick="switchView('store'); filterByPlatform('TikTok')" class="hover:text-royal-400 transition-colors">TikTok Followers & Views FYP</a></li>
-            <li><a href="#katalog" onclick="switchView('store'); filterByService('Shares')" class="hover:text-royal-400 transition-colors">Paket Boost Shares & Repost</a></li>
-            <li><a href="#katalog" onclick="switchView('store'); filterByService('Views')" class="hover:text-royal-400 transition-colors">Reels & Video Views High Speed</a></li>
-          </ul>
         </div>
 
         <div>
@@ -1135,130 +1301,6 @@
 
 
   
-<!-- MODAL FORM PEMESANAN -->
-<div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-
-  <div class="bg-gradient-to-b from-navy-800 to-navy-950 border border-blue-500/30 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl relative">
-
-    <!-- TOMBOL TUTUP -->
-    <button
-      onclick="closeOrderModal()"
-      class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-navy-900 border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center"
-    >
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-
-    <!-- HEADER PRODUK -->
-    <div class="flex items-center gap-3 mb-5 pr-8">
-      <div id="modal-platform-icon" class="w-12 h-12 shrink-0 rounded-xl bg-royal-600/20 border border-blue-500/20 text-royal-400 flex items-center justify-center text-xl">
-        <i class="fa-solid fa-bolt"></i>
-      </div>
-
-      <div class="min-w-0">
-        <span id="modal-product-badge" class="text-[10px] font-bold uppercase tracking-wider text-royal-400">
-          Instagram • Followers
-        </span>
-        <h3 id="modal-product-title" class="font-extrabold text-white text-base sm:text-lg leading-tight mt-1">
-          Nama Layanan
-        </h3>
-      </div>
-    </div>
-
-    <!-- DESKRIPSI -->
-    <div class="p-3 rounded-xl bg-blue-950/40 border border-blue-500/15 mb-5">
-      <p id="modal-product-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        Deskripsi layanan.
-      </p>
-    </div>
-
-    <form onsubmit="submitOrderToCart(event)" class="space-y-4">
-
-      <!-- TARGET AKUN -->
-      <div>
-        <label for="target-input" id="target-input-label" class="block text-xs font-bold text-slate-200 mb-2">
-          <i class="fa-solid fa-link text-royal-400 mr-1"></i>
-          Username / Link Profil
-          <span class="text-red-400">*</span>
-        </label>
-
-        <input
-          type="text"
-          id="target-input"
-          required
-          inputmode="text"
-          placeholder="Contoh: @username atau link profil"
-          class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-slate-700 focus:border-royal-500 focus:ring-1 focus:ring-royal-500 focus:outline-none text-sm text-white placeholder-slate-500"
-        />
-
-        <p id="target-input-help" class="text-[11px] text-slate-500 mt-2">
-          <i class="fa-solid fa-circle-info mr-1"></i>
-          Masukkan username atau link profil publik. Pastikan akun tidak privat.
-        </p>
-      </div>
-
-      
-<!-- JUMLAH PESANAN -->
-<div>
-  <label for="order-quantity" class="block text-xs font-bold text-slate-200 mb-2">
-    <i class="fa-solid fa-hashtag text-royal-400 mr-1"></i>
-    Jumlah Pesanan
-  </label>
-
-  <input
-  type="number"
-  id="order-quantity"
-  required
-  min="1"
-  step="1"
-  oninput="updateModalOrderPrice()"
-  placeholder="Masukkan jumlah"
-  class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-slate-700 focus:border-royal-500 focus:outline-none text-sm text-white"
-/>
-
-  <p class="text-[11px] text-slate-500 mt-2">
-    Harga akan dihitung otomatis sesuai jumlah pesanan.
-  </p>
-</div>
-
-      
-      <!-- HARGA -->
-      <div class="p-4 rounded-xl bg-gradient-to-r from-blue-950/70 to-navy-800 border border-blue-500/25">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-              Total Harga Paket
-            </p>
-            <span id="modal-product-price" class="block text-xl font-extrabold text-royal-400 mt-1">
-              Rp 0
-            </span>
-          </div>
-          <i class="fa-solid fa-wallet text-2xl text-royal-400/70"></i>
-        </div>
-      </div>
-
-      <!-- TOMBOL -->
-      <div class="flex gap-2.5 pt-1">
-        <button
-          type="button"
-          onclick="closeOrderModal()"
-          class="w-1/3 py-3.5 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 text-xs sm:text-sm font-semibold"
-        >
-          Batal
-        </button>
-
-        <button
-          type="submit"
-          class="w-2/3 py-3.5 rounded-xl bg-gradient-to-r from-royal-600 to-blue-600 hover:from-royal-500 hover:to-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2"
-        >
-          <i class="fa-solid fa-cart-plus"></i>
-          <span>Masukkan Keranjang</span>
-        </button>
-      </div>
-
-    </form>
-  </div>
-</div>
-
   <!-- ==================== MODAL AUTH (LOGIN PELANGGAN, REGISTRASI, LOGIN ADMIN) ==================== -->
   <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="bg-navy-900 border border-royal-500/30 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
@@ -1616,6 +1658,8 @@
     let selectedPlatform = 'Semua';
     let selectedService = 'Semua';
     let searchQuery = '';
+    let servicePickerQuery = '';
+    let selectedCatalogProductId = '';
     let cart = [];
     let activeOrderProduct = null;
     let productIdToDelete = null;
@@ -1624,11 +1668,16 @@
     let unsubProducts = null;
     let unsubOrders = null;
     let unsubCustomers = null;
+    let unsubDeposits = null;
+    let unsubWalletProfile = null;
+    let allDeposits = [];
 
     // Path Koleksi Firestore Sesuai Struktur Aman
     const getProductsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'products');
     const getOrdersCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'orders');
     const getCustomersCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'customers');
+    const getDepositsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'depositRequests');
+    const getWalletTransactionsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'walletTransactions');
     const getUserDocRef = (uid) => doc(db, 'artifacts', appId, 'public', 'data', 'customers', uid);
 
     let supabase = null;
@@ -2008,6 +2057,7 @@ async function loadUserProfileAndListeners(user) {
         email: user.email || '',
         whatsapp: '-',
         role: 'customer',
+        balance: 0,
         createdAt: new Date().toISOString()
       };
 
@@ -2021,6 +2071,14 @@ async function loadUserProfileAndListeners(user) {
     }
 
     updateAuthUI(currentUserProfile);
+    if (unsubWalletProfile) unsubWalletProfile();
+    unsubWalletProfile = onSnapshot(getUserDocRef(user.uid), (profileSnap) => {
+      if (profileSnap.exists()) {
+        currentUserProfile = { id: profileSnap.id, ...profileSnap.data(), role: isAdmin ? 'admin' : 'customer' };
+        const balanceEl = document.getElementById('cust-wallet-balance');
+        if (balanceEl) balanceEl.textContent = formatRupiah(Number(currentUserProfile.balance || 0));
+      }
+    }, (error) => console.error('Gagal memantau saldo:', error));
     subscribePublicProducts();
     subscribeOrdersAndCustomers();
 
@@ -2080,6 +2138,7 @@ function subscribePublicProducts() {
 
       if (unsubOrders) unsubOrders();
       if (unsubCustomers) unsubCustomers();
+      if (unsubDeposits) unsubDeposits();
 
       const isAdmin = currentUserProfile?.role === 'admin';
 
@@ -2112,6 +2171,15 @@ function subscribePublicProducts() {
       });
 
       // Hanya admin yang membaca seluruh data pelanggan.
+      const depositsQuery = isAdmin
+        ? getDepositsCol()
+        : query(getDepositsCol(), where('customerUid', '==', currentUser.uid));
+      unsubDeposits = onSnapshot(depositsQuery, (snapshot) => {
+        allDeposits = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        allDeposits.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        if (isAdmin) renderAdminDeposits(); else renderCustomerDeposits();
+      }, (error) => console.error('Gagal membaca deposit:', error));
+
       if (isAdmin) {
         unsubCustomers = onSnapshot(getCustomersCol(), (snapshot) => {
           allCustomers = snapshot.docs.map(d => ({
@@ -2256,7 +2324,13 @@ if (!isAdmin) {
     window.logoutUser = async function() {
       if (!isFirebaseReady) return;
       try {
+        if (unsubWalletProfile) { unsubWalletProfile(); unsubWalletProfile = null; }
+        if (unsubDeposits) { unsubDeposits(); unsubDeposits = null; }
+        if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+        if (unsubCustomers) { unsubCustomers(); unsubCustomers = null; }
         await signOut(auth);
+        currentUserProfile = null;
+        allDeposits = [];
         switchView('store');
         showToast("Anda telah berhasil logout.", "info");
       } catch (error) {
@@ -2339,6 +2413,7 @@ if (!isAdmin) {
         renderAdminOrders();
         renderAdminProducts();
         renderAdminCustomers();
+        renderAdminDeposits();
       } else {
         viewStore.classList.remove('hidden');
       }
@@ -2502,6 +2577,97 @@ window.submitCartOrdersToFirestore = async function() {
 
 
     // =========================================================================
+    // DOMPET PELANGGAN & DEPOSIT QRIS MANUAL
+    // =========================================================================
+    window.openDepositModal = function() {
+      if (!currentUser || currentUser.isAnonymous) { openAuthModal(); return; }
+      const modal = document.getElementById('deposit-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    };
+    window.closeDepositModal = function() {
+      const modal = document.getElementById('deposit-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    };
+    window.submitDepositRequest = async function() {
+      if (!isFirebaseReady || !supabase || !currentUser || currentUser.isAnonymous) return showToast('Silakan login terlebih dahulu.', 'warning');
+      const amount = Number(document.getElementById('deposit-amount').value);
+      const file = document.getElementById('deposit-proof-input').files?.[0];
+      if (!Number.isInteger(amount) || amount < 10000) return showToast('Minimal deposit Rp10.000.', 'warning');
+      if (!file || !file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return showToast('Pilih bukti pembayaran berupa gambar maksimal 5 MB.', 'warning');
+      const btn = document.getElementById('submit-deposit-btn');
+      btn.disabled = true; btn.textContent = 'Mengirim...';
+      const requestId = 'dep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+      try {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        const filePath = `${currentUser.uid}/${requestId}.${ext}`;
+        const { data, error } = await supabase.storage.from('payment-proofs').upload(filePath, file, { contentType: file.type, upsert: false });
+        if (error) throw error;
+        await setDoc(doc(getDepositsCol(), requestId), {
+          customerUid: currentUser.uid,
+          customerName: currentUserProfile?.name || currentUser.email || 'Pelanggan',
+          customerEmail: currentUser.email || '',
+          amount,
+          proofPath: data.path,
+          status: 'Menunggu Verifikasi',
+          createdAt: new Date().toISOString()
+        });
+        document.getElementById('deposit-amount').value = '';
+        document.getElementById('deposit-proof-input').value = '';
+        closeDepositModal();
+        showToast('Pengajuan deposit terkirim. Saldo menunggu verifikasi admin.', 'info');
+      } catch (error) {
+        console.error('Pengajuan deposit gagal:', error);
+        showToast('Gagal mengirim deposit: ' + error.message, 'warning');
+      } finally { btn.disabled = false; btn.textContent = 'Kirim Pengajuan'; }
+    };
+    function renderCustomerDeposits() {
+      const balanceEl = document.getElementById('cust-wallet-balance');
+      if (balanceEl) balanceEl.textContent = formatRupiah(Number(currentUserProfile?.balance || 0));
+      const box = document.getElementById('customer-deposit-history');
+      if (!box) return;
+      if (!allDeposits.length) { box.innerHTML = '<p class="text-xs text-slate-500">Belum ada deposit.</p>'; return; }
+      box.innerHTML = allDeposits.slice(0, 5).map(d => `<div class="rounded-lg border border-slate-700/70 bg-slate-950/40 p-2"><div class="flex justify-between gap-2"><b class="text-xs text-white">${formatRupiah(d.amount)}</b><span class="text-[10px] ${d.status === 'Disetujui' ? 'text-emerald-400' : d.status === 'Ditolak' ? 'text-red-400' : 'text-amber-300'}">${escapeHtml(d.status || 'Menunggu Verifikasi')}</span></div><p class="text-[10px] text-slate-500 mt-1">${formatDate(d.createdAt)}</p></div>`).join('');
+    }
+    function renderAdminDeposits() {
+      const box = document.getElementById('admin-deposits-container');
+      if (!box) return;
+      if (!allDeposits.length) { box.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Belum ada pengajuan deposit.</p>'; return; }
+      box.innerHTML = allDeposits.map(d => `<div class="rounded-xl border border-blue-500/15 bg-navy-800/80 p-4"><div class="flex flex-wrap justify-between gap-2"><div><p class="font-bold text-white">${escapeHtml(d.customerName || 'Pelanggan')}</p><p class="text-xs text-slate-400">${escapeHtml(d.customerEmail || '')} • ${formatDate(d.createdAt)}</p></div><b class="text-lg text-blue-300">${formatRupiah(d.amount)}</b></div><p class="text-xs mt-2 ${d.status === 'Disetujui' ? 'text-emerald-400' : d.status === 'Ditolak' ? 'text-red-400' : 'text-amber-300'}">${escapeHtml(d.status || 'Menunggu Verifikasi')}</p><div class="flex flex-wrap gap-2 mt-3"><button onclick="viewDepositProof('${d.id}')" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white">Lihat Bukti QRIS</button>${d.status === 'Menunggu Verifikasi' ? `<button onclick="reviewDeposit('${d.id}','approve')" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">Setujui & Tambah Saldo</button><button onclick="reviewDeposit('${d.id}','reject')" class="rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white">Tolak</button>` : ''}</div></div>`).join('');
+    }
+    window.viewDepositProof = async function(id) {
+      const item = allDeposits.find(d => d.id === id);
+      if (!item?.proofPath || currentUserProfile?.role !== 'admin') return showToast('Bukti deposit tidak ditemukan.', 'warning');
+      try { const { data, error } = await supabase.storage.from('payment-proofs').createSignedUrl(item.proofPath, 120); if (error) throw error; window.open(data.signedUrl, '_blank'); }
+      catch (error) { showToast('Gagal membuka bukti: ' + error.message, 'warning'); }
+    };
+    window.reviewDeposit = async function(id, action) {
+      if (currentUserProfile?.role !== 'admin' || !auth?.currentUser) return showToast('Hanya admin yang dapat memverifikasi deposit.', 'warning');
+      const item = allDeposits.find(d => d.id === id);
+      if (!item || item.status !== 'Menunggu Verifikasi') return showToast('Pengajuan ini sudah diproses.', 'warning');
+      if (!confirm(action === 'approve' ? `Setujui deposit ${formatRupiah(item.amount)} dan tambahkan ke saldo pelanggan?` : 'Tolak pengajuan deposit ini?')) return;
+      try {
+        const depositRef = doc(getDepositsCol(), id);
+        const customerRef = getUserDocRef(item.customerUid);
+        const ledgerRef = doc(getWalletTransactionsCol(), id);
+        await runTransaction(db, async (tx) => {
+          const depSnap = await tx.get(depositRef);
+          if (!depSnap.exists() || depSnap.data().status !== 'Menunggu Verifikasi') throw new Error('Pengajuan sudah diproses atau tidak ditemukan.');
+          if (action === 'approve') {
+            const custSnap = await tx.get(customerRef);
+            if (!custSnap.exists()) throw new Error('Akun pelanggan tidak ditemukan.');
+            const oldBalance = Number(custSnap.data().balance || 0);
+            tx.update(customerRef, { balance: oldBalance + Number(depSnap.data().amount), walletUpdatedAt: new Date().toISOString() });
+            tx.set(ledgerRef, { customerUid: item.customerUid, type: 'deposit', amount: Number(depSnap.data().amount), balanceBefore: oldBalance, balanceAfter: oldBalance + Number(depSnap.data().amount), referenceId: id, createdAt: new Date().toISOString(), approvedBy: auth.currentUser.uid });
+            tx.update(depositRef, { status: 'Disetujui', reviewedAt: new Date().toISOString(), reviewedBy: auth.currentUser.uid });
+          } else {
+            tx.update(depositRef, { status: 'Ditolak', reviewedAt: new Date().toISOString(), reviewedBy: auth.currentUser.uid });
+          }
+        });
+        showToast(action === 'approve' ? 'Deposit disetujui. Saldo pelanggan berhasil ditambahkan.' : 'Pengajuan deposit ditolak.', 'success');
+      } catch (error) { console.error('Verifikasi deposit gagal:', error); showToast('Gagal memproses deposit: ' + error.message, 'warning'); }
+    };
+
+    // =========================================================================
     // RENDER DASHBOARD PELANGGAN
     // =========================================================================
     function renderCustomerOrders() {
@@ -2570,7 +2736,7 @@ container.innerHTML = myOrders.map(order => `
     // RENDER & FUNGSI DASHBOARD ADMIN
     // =========================================================================
     window.switchAdminTab = function(tab) {
-      const tabs = ['orders', 'products', 'supplier', 'customers'];
+      const tabs = ['orders', 'products', 'supplier', 'customers', 'deposits'];
       tabs.forEach(t => {
         const btn = document.getElementById(`admin-tab-${t}`);
         const panel = document.getElementById(`admin-panel-${t}`);
@@ -3101,225 +3267,312 @@ function getCustomerFacingProductDescription(product) {
   return `Batas pemesanan: ${min.toLocaleString('id-ID')}–${max > 0 ? max.toLocaleString('id-ID') : 'sesuai ketentuan layanan'} unit.`;
 }
 
-function renderProducts() {
-  const grid = document.getElementById('product-grid');
-  const emptyState = document.getElementById('empty-state');
-
-  const filtered = products.filter(item => {
+function getActiveCatalogProducts() {
+  const queryText = String(searchQuery || '').toLowerCase();
+  return products.filter(item => {
     if (item.isActive === false) return false;
-    const matchPlatform = selectedPlatform === 'Semua' || item.platform === selectedPlatform;
-    const matchService = selectedService === 'Semua' || item.service === selectedService;
-    const customerDescription = getCustomerFacingProductDescription(item);
-    const matchSearch =
-      (item.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customerDescription.toLowerCase().includes(searchQuery.toLowerCase());
-
+    const matchPlatform = selectedPlatform === 'Semua' || String(item.platform || 'Lainnya') === selectedPlatform;
+    const matchService = selectedService === 'Semua' || String(item.service || 'Lainnya') === selectedService;
+    const description = getCustomerFacingProductDescription(item);
+    const matchSearch = !queryText ||
+      String(item.name || '').toLowerCase().includes(queryText) ||
+      String(item.service || '').toLowerCase().includes(queryText) ||
+      String(item.platform || '').toLowerCase().includes(queryText) ||
+      String(description || '').toLowerCase().includes(queryText);
     return matchPlatform && matchService && matchSearch;
   });
+}
 
-  if (filtered.length === 0) {
-    grid.innerHTML = '';
-    emptyState.classList.remove('hidden');
+function getCatalogUnitRate(product) {
+  const baseQuantity = Math.max(1, Number(product?.baseQuantity || 1000));
+  const price = Math.max(0, Number(product?.price || 0));
+  return Math.round((price / baseQuantity) * 1000);
+}
+
+function updateCatalogTargetField(product) {
+  const config = getOrderTargetConfig(product);
+  const label = document.getElementById('catalog-target-label');
+  const input = document.getElementById('catalog-target-input');
+  const help = document.getElementById('catalog-target-help');
+  if (!label || !input || !help) return config;
+  label.innerHTML = `<i class="fa-solid fa-link mr-1 text-blue-300"></i>${escapeHtml(config.label)} <span class="text-red-400">*</span>`;
+  input.value = '';
+  input.placeholder = config.placeholder;
+  input.inputMode = config.kind === 'content' || config.kind === 'link' ? 'url' : 'text';
+  help.textContent = config.help;
+  return config;
+}
+
+function renderSelectedCatalogService(product, resetFields = false) {
+  const panel = document.getElementById('catalog-selected-service');
+  if (!product) {
+    panel?.classList.add('hidden');
+    activeOrderProduct = null;
     return;
   }
 
-  emptyState.classList.add('hidden');
+  const isNewSelection = resetFields || String(activeOrderProduct?.id || '') !== String(product.id || '');
+  activeOrderProduct = product;
+  panel?.classList.remove('hidden');
 
-  const platformStyles = {
-    'Instagram': {
-      icon: 'fa-brands fa-instagram',
-      color: 'text-pink-400',
-      badge: 'bg-pink-500/10 text-pink-400 border-pink-500/25'
-    },
-    'TikTok': {
-      icon: 'fa-brands fa-tiktok',
-      color: 'text-cyan-400',
-      badge: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/25'
-    },
-    'YouTube': {
-      icon: 'fa-brands fa-youtube',
-      color: 'text-red-500',
-      badge: 'bg-red-500/10 text-red-400 border-red-500/25'
-    },
-    'Facebook': {
-      icon: 'fa-brands fa-facebook',
-      color: 'text-blue-400',
-      badge: 'bg-blue-500/10 text-blue-400 border-blue-500/25'
-    },
-    'Telegram': {
-      icon: 'fa-brands fa-telegram',
-      color: 'text-sky-400',
-      badge: 'bg-sky-500/10 text-sky-400 border-sky-500/25'
-    },
-    'Shopee': {
-      icon: 'fa-solid fa-bag-shopping',
-      color: 'text-orange-400',
-      badge: 'bg-orange-500/10 text-orange-400 border-orange-500/25'
-    },
-    'WhatsApp': {
-      icon: 'fa-brands fa-whatsapp',
-      color: 'text-green-400',
-      badge: 'bg-green-500/10 text-green-400 border-green-500/25'
-    },
-    'Spotify': {
-      icon: 'fa-brands fa-spotify',
-      color: 'text-green-400',
-      badge: 'bg-green-500/10 text-green-400 border-green-500/25'
-    },
-    'X': {
-      icon: 'fa-brands fa-x-twitter',
-      color: 'text-slate-200',
-      badge: 'bg-slate-500/10 text-slate-200 border-slate-500/25'
-    },
-    'Threads': {
-      icon: 'fa-brands fa-threads',
-      color: 'text-slate-200',
-      badge: 'bg-slate-500/10 text-slate-200 border-slate-500/25'
-    }
-  };
+  document.getElementById('selected-service-platform').textContent = product.platform || 'Lainnya';
+  document.getElementById('selected-service-category').textContent = product.service || 'Lainnya';
+  document.getElementById('selected-service-name').textContent = product.name || 'Layanan';
+  document.getElementById('selected-service-description').textContent = getCustomerFacingProductDescription(product) || 'Layanan siap dipesan.';
 
-  const serviceIcons = {
-    'Followers': 'fa-user-plus',
-    'Likes': 'fa-heart',
-    'Views': 'fa-eye',
-    'Shares': 'fa-share',
-    'Repost': 'fa-retweet',
-    'Save': 'fa-bookmark'
-  };
+  const min = Math.max(1, Number(product.supplierMin || 1));
+  const max = Number(product.supplierMax || 0);
+  document.getElementById('selected-service-limits').textContent = `${min.toLocaleString('id-ID')} – ${max > 0 ? max.toLocaleString('id-ID') : 'Sesuai ketentuan'}`;
+  document.getElementById('selected-service-rate').textContent = `${formatRupiah(getCatalogUnitRate(product))} / 1.000`;
 
-  grid.innerHTML = filtered.map(product => {
-    const isSupplierProduct = product?.supplierSource === 'indosmm' || Boolean(product?.supplierServiceId);
-    const customerBadge = isSupplierProduct ? '' : (product.badge || '');
-    const customerDescription = getCustomerFacingProductDescription(product);
-    const style = platformStyles[product.platform] || {
-      icon: 'fa-solid fa-globe',
-      color: 'text-royal-400',
-      badge: 'bg-navy-700 text-royal-400 border-blue-500/25'
-    };
+  const flags = document.getElementById('selected-service-flags');
+  const flagItems = [];
+  if (product.supplierSource === 'indosmm' || product.supplierServiceId) {
+    flagItems.push(product.supplierRefill ? 'Refill tersedia' : 'Tanpa refill');
+    flagItems.push(product.supplierCancel ? 'Cancel tersedia' : 'Tanpa cancel');
+  }
+  flags.innerHTML = flagItems.map(item => `<span class="rounded-full border border-white/10 bg-white/[.04] px-2.5 py-1 text-[10px] font-semibold text-slate-400">${escapeHtml(item)}</span>`).join('');
 
-    return `
-      <article class="product-card rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-3.5">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${style.badge}">
-                <i class="${style.icon} ${style.color}"></i>
-                ${product.platform}
-              </span>
-
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-navy-700/80 text-royal-400 border border-blue-500/20">
-                <i class="fa-solid ${serviceIcons[product.service] || 'fa-bolt'} text-[10px]"></i>
-                ${product.service}
-              </span>
-            </div>
-
-            ${customerBadge ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-royal-600/25 text-royal-300 border border-royal-500/30">${customerBadge}</span>` : ''}
-          </div>
-
-          <h3 class="font-bold text-white text-base sm:text-lg leading-snug mb-2">
-            ${product.name}
-          </h3>
-
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">
-            ${customerDescription}
-          </p>
-        </div>
-
-        <div class="pt-4 border-t border-slate-800/90 flex items-center justify-between gap-3">
-          <div>
-            <span class="block text-[11px] text-slate-400">Harga Paket</span>
-            <span class="text-lg font-extrabold text-white">${formatRupiah(product.price)}</span>
-          </div>
-
-          <button
-            onclick="openOrderModal('${product.id}')"
-            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-royal-600 to-blue-700 hover:from-royal-500 hover:to-blue-600 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
-            <span>Pesan Sekarang</span>
-            <i class="fa-solid fa-arrow-right text-xs"></i>
-          </button>
-        </div>
-      </article>
-    `;
-  }).join('');
+  if (isNewSelection) {
+    updateCatalogTargetField(product);
+    const quantityInput = document.getElementById('catalog-order-quantity');
+    quantityInput.min = String(min);
+    quantityInput.max = max > 0 ? String(max) : '';
+    quantityInput.value = '';
+    quantityInput.placeholder = `Masukkan jumlah (min. ${min.toLocaleString('id-ID')})`;
+    document.getElementById('catalog-quantity-help').textContent = `Min: ${min.toLocaleString('id-ID')} • Maks: ${max > 0 ? max.toLocaleString('id-ID') : 'Sesuai ketentuan layanan'}`;
+    document.getElementById('catalog-order-price').textContent = 'Masukkan jumlah pesanan';
+  } else {
+    updateCatalogOrderPrice();
+  }
 }
 
+function renderProducts() {
+  const filtered = getActiveCatalogProducts();
+  const categories = [...new Set(products
+    .filter(item => item.isActive !== false && (selectedPlatform === 'Semua' || String(item.platform || 'Lainnya') === selectedPlatform))
+    .map(item => String(item.service || 'Lainnya').trim() || 'Lainnya'))]
+    .sort((a, b) => a.localeCompare(b, 'id'));
 
-    window.filterByPlatform = function(platform) {
-      selectedPlatform = platform;
-      document.querySelectorAll('.platform-btn').forEach(btn => {
-        if (btn.dataset.platform === platform) {
-          btn.className = 'platform-btn px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-royal-600 text-white shadow-lg shadow-blue-600/25 border border-royal-400/50';
-        } else {
-          btn.className = 'platform-btn px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-blue-500/15';
-        }
-      });
-      renderProducts();
-    };
+  if (selectedService !== 'Semua' && !categories.includes(selectedService)) selectedService = 'Semua';
+  const categoryLabel = document.getElementById('service-category-label');
+  if (categoryLabel) categoryLabel.textContent = selectedService === 'Semua' ? 'Semua Kategori' : selectedService;
+  const categoryMenu = document.getElementById('service-category-menu');
+  if (categoryMenu) {
+    const options = ['Semua', ...categories];
+    categoryMenu.innerHTML = options.map(category => `
+      <button type="button" role="option" aria-selected="${category === selectedService ? 'true' : 'false'}"
+        data-category="${escapeHtml(category)}" onclick="filterByService(this.dataset.category)"
+        class="catalog-category-option ${category === selectedService ? 'is-active' : ''}">
+        <span class="flex-1">${category === 'Semua' ? 'Semua Kategori' : escapeHtml(category)}</span>
+        ${category === selectedService ? '<i class="fa-solid fa-check text-blue-300"></i>' : ''}
+      </button>
+    `).join('');
+  }
 
-    window.filterByService = function(service) {
-      selectedService = service;
-      document.querySelectorAll('.service-btn').forEach(btn => {
-        if (btn.dataset.service === service) {
-          btn.className = 'service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-royal-600/20 text-royal-400 border border-royal-500 flex items-center gap-1.5';
-        } else {
-          btn.className = 'service-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 flex items-center gap-1.5';
-        }
-      });
-      renderProducts();
-    };
+  document.querySelectorAll('.platform-btn').forEach(button => {
+    const isSelected = button.dataset.platform === selectedPlatform;
+    button.classList.toggle('is-selected', isSelected);
+    button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+  });
+  const platformHint = document.getElementById('catalog-platform-hint');
+  if (platformHint) platformHint.textContent = selectedPlatform === 'Semua' ? 'Semua platform' : selectedPlatform;
 
-    window.handleSearch = function(val) {
-      searchQuery = val.trim();
-      renderProducts();
-    };
+  const serviceButtonLabel = document.getElementById('service-select-label');
+  const empty = document.getElementById('catalog-empty');
+  const resultCount = document.getElementById('catalog-result-count');
+  const compatibilityGrid = document.getElementById('product-grid');
+  if (compatibilityGrid) compatibilityGrid.innerHTML = '';
 
-    window.resetFilters = function() {
-      searchQuery = '';
-      document.getElementById('search-input').value = '';
-      filterByPlatform('Semua');
-      filterByService('Semua');
-    };
+  if (!filtered.length) {
+    selectedCatalogProductId = '';
+    if (serviceButtonLabel) serviceButtonLabel.textContent = 'Tidak ada layanan yang cocok';
+    renderSelectedCatalogService(null, true);
+    empty?.classList.remove('hidden');
+    if (resultCount) resultCount.textContent = '0 layanan ditemukan';
+    if (!document.getElementById('service-picker-overlay')?.classList.contains('hidden')) renderServicePickerResults(servicePickerQuery);
+    return;
+  }
+
+  empty?.classList.add('hidden');
+  const previousId = selectedCatalogProductId;
+  let selected = filtered.find(item => String(item.id) === String(previousId));
+  if (!selected) selected = filtered[0];
+  selectedCatalogProductId = String(selected.id);
+
+  if (serviceButtonLabel) {
+    serviceButtonLabel.textContent = `${selected.name || 'Layanan'} · ${formatRupiah(getCatalogUnitRate(selected))}/1.000`;
+  }
+  if (resultCount) resultCount.textContent = `${filtered.length.toLocaleString('id-ID')} layanan tersedia`;
+  renderSelectedCatalogService(selected, String(activeOrderProduct?.id || '') !== String(selected.id || ''));
+
+  const pickerOverlay = document.getElementById('service-picker-overlay');
+  if (pickerOverlay && !pickerOverlay.classList.contains('hidden')) renderServicePickerResults(servicePickerQuery);
+}
+
+window.toggleCategoryPicker = function() {
+  const menu = document.getElementById('service-category-menu');
+  const trigger = document.getElementById('service-category-select');
+  if (!menu || !trigger) return;
+  const willOpen = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', !willOpen);
+  trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+};
+
+window.filterByPlatform = function(platform) {
+  selectedPlatform = platform;
+  selectedService = 'Semua';
+  selectedCatalogProductId = '';
+  document.getElementById('service-category-menu')?.classList.add('hidden');
+  document.getElementById('service-category-select')?.setAttribute('aria-expanded', 'false');
+  renderProducts();
+};
+
+window.filterByService = function(service) {
+  selectedService = service || 'Semua';
+  selectedCatalogProductId = '';
+  document.getElementById('service-category-menu')?.classList.add('hidden');
+  document.getElementById('service-category-select')?.setAttribute('aria-expanded', 'false');
+  renderProducts();
+};
+
+window.openServicePicker = function() {
+  const overlay = document.getElementById('service-picker-overlay');
+  const input = document.getElementById('service-picker-search');
+  if (!overlay) return;
+  servicePickerQuery = '';
+  if (input) input.value = '';
+  overlay.classList.remove('hidden');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  renderServicePickerResults('');
+  setTimeout(() => input?.focus(), 80);
+};
+
+window.closeServicePicker = function() {
+  const overlay = document.getElementById('service-picker-overlay');
+  if (!overlay) return;
+  overlay.classList.add('hidden');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+};
+
+window.renderServicePickerResults = function(value = '') {
+  servicePickerQuery = String(value || '').trim().toLowerCase();
+  const container = document.getElementById('service-picker-results');
+  const countLabel = document.getElementById('service-picker-count');
+  if (!container) return;
+
+  const filtered = getActiveCatalogProducts().filter(product => {
+    if (!servicePickerQuery) return true;
+    const haystack = [product.name, product.platform, product.service, getCustomerFacingProductDescription(product)]
+      .map(value => String(value || '').toLowerCase()).join(' ');
+    return haystack.includes(servicePickerQuery);
+  });
+
+  if (countLabel) countLabel.textContent = filtered.length
+    ? `${filtered.length.toLocaleString('id-ID')} layanan cocok · pilih salah satu di bawah`
+    : 'Tidak ada layanan yang cocok dengan pencarian.';
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="rounded-2xl border border-white/10 bg-white/[.03] p-6 text-center">
+      <i class="fa-solid fa-magnifying-glass text-2xl text-slate-500"></i>
+      <p class="mt-2 text-sm font-bold text-white">Layanan tidak ditemukan</p>
+      <p class="mt-1 text-xs text-slate-400">Coba kata kunci lain atau ganti platform/kategori.</p>
+    </div>`;
+    return;
+  }
+
+  const visible = filtered.slice(0, 40);
+  container.innerHTML = visible.map(product => {
+    const rate = getCatalogUnitRate(product);
+    const min = Math.max(1, Number(product.supplierMin || 1));
+    const max = Number(product.supplierMax || 0);
+    const isCurrent = String(product.id) === String(selectedCatalogProductId);
+    return `<button type="button" role="option" aria-selected="${isCurrent ? 'true' : 'false'}"
+      data-product-id="${escapeHtml(String(product.id))}"
+      class="service-picker-item ${isCurrent ? 'is-current' : ''}">
+      <span class="flex items-start justify-between gap-3">
+        <span class="min-w-0 flex-1">
+          <span class="mb-1 flex flex-wrap items-center gap-1.5">
+            <span class="rounded-md bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold text-blue-200">${escapeHtml(product.platform || 'Lainnya')}</span>
+            <span class="rounded-md bg-cyan-500/10 px-2 py-0.5 text-[10px] font-bold text-cyan-200">${escapeHtml(product.service || 'Layanan')}</span>
+          </span>
+          <span class="service-picker-item-name">${escapeHtml(product.name || 'Layanan')}</span>
+          <span class="service-picker-item-meta"><span>Min. ${min.toLocaleString('id-ID')}</span><span>•</span><span>Maks. ${max > 0 ? max.toLocaleString('id-ID') : 'Sesuai ketentuan'}</span></span>
+        </span>
+        <span class="service-picker-item-price">${formatRupiah(rate)}<span class="block text-right text-[9px] font-medium text-slate-500">/1.000</span></span>
+      </span>
+    </button>`;
+  }).join('');
+
+  if (filtered.length > visible.length) {
+    container.insertAdjacentHTML('beforeend', `<p class="px-2 py-3 text-center text-[11px] text-slate-500">Menampilkan 40 dari ${filtered.length.toLocaleString('id-ID')} layanan. Gunakan pencarian agar lebih cepat.</p>`);
+  }
+
+  container.querySelectorAll('[data-product-id]').forEach(button => {
+    button.addEventListener('click', () => {
+      const productId = button.dataset.productId;
+      closeServicePicker();
+      selectCatalogService(productId);
+    }, { once: true });
+  });
+};
+
+window.selectCatalogService = function(productId) {
+  const product = products.find(item => String(item.id) === String(productId) && item.isActive !== false);
+  if (!product) {
+    renderProducts();
+    return;
+  }
+  selectedCatalogProductId = String(product.id);
+  const serviceButtonLabel = document.getElementById('service-select-label');
+  if (serviceButtonLabel) serviceButtonLabel.textContent = `${product.name || 'Layanan'} · ${formatRupiah(getCatalogUnitRate(product))}/1.000`;
+  renderSelectedCatalogService(product, true);
+};
+
+window.handleSearch = function(value) {
+  searchQuery = String(value || '').trim();
+  selectedCatalogProductId = '';
+  renderProducts();
+};
+
+window.resetFilters = function() {
+  closeServicePicker();
+  servicePickerQuery = '';
+  document.getElementById('service-category-menu')?.classList.add('hidden');
+  document.getElementById('service-category-select')?.setAttribute('aria-expanded', 'false');
+  searchQuery = '';
+  selectedPlatform = 'Semua';
+  selectedService = 'Semua';
+  selectedCatalogProductId = '';
+  const search = document.getElementById('search-input');
+  if (search) search.value = '';
+  renderProducts();
+};
 
     // Modal Order & Keranjang
 
-// Menentukan jenis target sesuai layanan agar pelanggan tidak salah memasukkan data.
+// Menentukan input target berdasarkan kategori layanan.
 function getOrderTargetConfig(product) {
   const service = String(product?.service || '').trim().toLowerCase();
   const name = String(product?.name || '').toLowerCase();
   const profileServices = ['followers', 'follower', 'subscribers', 'subscriber', 'members', 'member'];
   const contentServices = ['likes', 'like', 'views', 'view', 'komentar', 'comments', 'comment', 'shares', 'share', 'repost', 'save', 'saves', 'bookmark', 'bookmarks'];
 
-  // Utamakan kategori layanan yang sudah dipetakan admin/supplier.
-  // Nama produk hanya menjadi cadangan jika kategori tidak dikenali.
   const isProfileService = profileServices.includes(service) ||
     (!contentServices.includes(service) && /\b(followers?|subscribers?|members?)\b/.test(name));
   if (isProfileService) {
     if (service === 'members' || service === 'member' || (!profileServices.includes(service) && /\bmembers?\b/.test(name))) {
-      return {
-        kind: 'profile',
-        label: 'Username / Link Profil atau Grup',
-        placeholder: 'Contoh: @username atau link profil/grup',
-        help: 'Masukkan username atau link profil/grup publik sesuai layanan.'
-      };
+      return { kind: 'profile', label: 'Username / Link Profil atau Grup', placeholder: 'Contoh: @username atau link profil/grup', help: 'Masukkan username atau link profil/grup publik sesuai layanan.' };
     }
     if (service === 'subscribers' || service === 'subscriber' || (!profileServices.includes(service) && /\bsubscribers?\b/.test(name))) {
-      return {
-        kind: 'profile',
-        label: 'Link Channel / Profil',
-        placeholder: 'Contoh: https://youtube.com/@channel',
-        help: 'Masukkan link channel atau profil yang ingin ditambah pelanggan.'
-      };
+      return { kind: 'profile', label: 'Link Channel / Profil', placeholder: 'Contoh: https://youtube.com/@channel', help: 'Masukkan link channel atau profil yang ingin ditambah subscriber.' };
     }
-    return {
-      kind: 'profile',
-      label: 'Username / Link Profil',
-      placeholder: 'Contoh: @username atau link profil',
-      help: 'Masukkan username atau link profil publik. Pastikan akun tidak privat.'
-    };
+    return { kind: 'profile', label: 'Username / Link Profil', placeholder: 'Contoh: @username atau https://...', help: 'Masukkan username atau link profil publik. Pastikan akun tidak privat.' };
   }
 
-  const isContentService = contentServices.includes(service) ||
-    /\b(likes?|views?|watch|komentar|comments?|shares?|repost|retweet|saves?|bookmarks?)\b/.test(name);
+  const isContentService = contentServices.includes(service) || /\b(likes?|views?|watch|komentar|comments?|shares?|repost|retweet|saves?|bookmarks?)\b/.test(name);
   if (isContentService) {
     let action = 'save';
     if (service === 'likes' || service === 'like' || (!contentServices.includes(service) && /\blikes?\b/.test(name))) action = 'like';
@@ -3329,206 +3582,130 @@ function getOrderTargetConfig(product) {
     else if (service === 'repost' || (!contentServices.includes(service) && /\b(repost|retweet)\b/.test(name))) action = 'repost';
 
     const labels = {
-      like: 'Link Postingan / Video',
-      view: 'Link Video',
-      comment: 'Link Postingan / Video',
-      share: 'Link Postingan',
-      repost: 'Link Postingan',
-      save: 'Link Postingan / Video'
+      like: 'Link Postingan / Video', view: 'Link Video', comment: 'Link Postingan / Video',
+      share: 'Link Postingan', repost: 'Link Postingan', save: 'Link Postingan / Video'
     };
     const examples = {
-      like: 'Tempel link postingan yang ingin ditambah like',
+      like: 'Tempel link postingan atau video yang ingin ditambah like',
       view: 'Tempel link video yang ingin ditambah views',
       comment: 'Tempel link postingan/video tempat komentar diberikan',
       share: 'Tempel link postingan yang ingin dibagikan',
       repost: 'Tempel link postingan yang ingin di-repost',
       save: 'Tempel link postingan/video yang ingin disimpan'
     };
-    return {
-      kind: 'content',
-      label: labels[action],
-      placeholder: 'https://...',
-      help: examples[action] + '. Gunakan tautan konten, bukan username akun.'
-    };
+    return { kind: 'content', label: labels[action], placeholder: 'https://...', help: examples[action] + '. Gunakan tautan konten, bukan username akun.' };
   }
 
-  return {
-    kind: 'link',
-    label: 'Link Target Layanan',
-    placeholder: 'Tempel link target sesuai layanan',
-    help: 'Masukkan tautan target yang diminta oleh layanan ini.'
-  };
-}
-function updateOrderTargetField(product) {
-  const config = getOrderTargetConfig(product);
-  const label = document.getElementById('target-input-label');
-  const input = document.getElementById('target-input');
-  const help = document.getElementById('target-input-help');
-  if (!label || !input || !help) return config;
-
-  label.innerHTML = `<i class=\"fa-solid fa-link text-royal-400 mr-1\"></i>${config.label} <span class=\"text-red-400\">*</span>`;
-  input.value = '';
-  input.placeholder = config.placeholder;
-  input.inputMode = config.kind === 'content' || config.kind === 'link' ? 'url' : 'text';
-  help.innerHTML = `<i class=\"fa-solid fa-circle-info mr-1\"></i>${config.help}`;
-  return config;
+  return { kind: 'link', label: 'Link Target Layanan', placeholder: 'Tempel link target sesuai layanan', help: 'Masukkan tautan target yang diminta oleh layanan ini.' };
 }
 
-window.updateModalOrderPrice = function() {
+window.updateCatalogOrderPrice = function() {
   if (!activeOrderProduct) return;
-
-  const quantity = Number(
-    document.getElementById('order-quantity').value
-  );
-
-  const baseQuantity = Number(activeOrderProduct.baseQuantity);
-  const basePrice = Number(activeOrderProduct.price);
-  const supplierMin = Number(activeOrderProduct.supplierMin || 1);
-  const supplierMax = Number(activeOrderProduct.supplierMax || 0);
-
-  const priceElement = document.getElementById('modal-product-price');
-
-  if (!document.getElementById('order-quantity').value.trim()) {
+  const input = document.getElementById('catalog-order-quantity');
+  const priceElement = document.getElementById('catalog-order-price');
+  if (!input || !priceElement) return;
+  const rawQuantity = input.value.trim();
+  if (!rawQuantity) {
     priceElement.textContent = 'Masukkan jumlah pesanan';
     return;
   }
 
-  if (
-    !Number.isInteger(quantity) ||
-    quantity < supplierMin || (supplierMax > 0 && quantity > supplierMax) ||
-    !Number.isFinite(baseQuantity) ||
-    baseQuantity < 1
-  ) {
-    priceElement.textContent = `Jumlah harus ${supplierMin.toLocaleString('id-ID')}–${supplierMax > 0 ? supplierMax.toLocaleString('id-ID') : 'sesuai ketentuan'} unit`;
+  const quantity = Number(rawQuantity);
+  const min = Math.max(1, Number(activeOrderProduct.supplierMin || 1));
+  const max = Number(activeOrderProduct.supplierMax || 0);
+  const baseQuantity = Math.max(1, Number(activeOrderProduct.baseQuantity || 1000));
+  const basePrice = Number(activeOrderProduct.price || 0);
+  if (!Number.isInteger(quantity) || quantity < min || (max > 0 && quantity > max)) {
+    priceElement.textContent = `Jumlah harus ${min.toLocaleString('id-ID')}–${max > 0 ? max.toLocaleString('id-ID') : 'sesuai ketentuan'} unit`;
     return;
   }
-
-  const totalPrice = Math.round(
-    (quantity / baseQuantity) * basePrice
-  );
-
-  priceElement.textContent = formatRupiah(totalPrice);
+  if (!Number.isFinite(basePrice) || basePrice < 0) {
+    priceElement.textContent = 'Harga layanan belum valid';
+    return;
+  }
+  priceElement.textContent = formatRupiah(Math.round((quantity / baseQuantity) * basePrice));
 };
-  
-    window.openOrderModal = function(productId) {
-      const product = products.find(p => String(p.id) === String(productId));
-      if (!product) return;
 
-      activeOrderProduct = product;
-      document.getElementById('modal-product-badge').textContent = `${product.platform} • ${product.service}`;
-      document.getElementById('modal-product-title').textContent = product.name;
-      document.getElementById('modal-product-desc').textContent = getCustomerFacingProductDescription(product);
-      document.getElementById('modal-product-price').textContent = formatRupiah(product.price);
-      updateOrderTargetField(product);
-      const quantityInput = document.getElementById('order-quantity');
-      const minQuantity = Number(activeOrderProduct.supplierMin || 1);
-      const maxQuantity = Number(activeOrderProduct.supplierMax || 0);
-      quantityInput.min = String(minQuantity);
-      quantityInput.max = maxQuantity > 0 ? String(maxQuantity) : "";
-      quantityInput.value = '';
-      quantityInput.placeholder = `Masukkan jumlah (min. ${minQuantity.toLocaleString('id-ID')})`;
-      window.updateModalOrderPrice();
+window.openOrderModal = function(productId) {
+  // Kompatibilitas tombol lama: pilih produk di dropdown baru, bukan membuka modal.
+  const product = products.find(item => String(item.id) === String(productId));
+  if (!product) return;
+  selectedPlatform = product.platform || 'Lainnya';
+  selectedService = product.service || 'Semua';
+  selectedCatalogProductId = String(product.id);
+  renderProducts();
+  selectCatalogService(product.id);
+  document.getElementById('catalog-selected-service')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
 
-      const iconContainer = document.getElementById('modal-platform-icon');
-      const modalPlatformIcons = {
-        'Instagram': '<i class="fa-brands fa-instagram text-pink-400 text-xl"></i>',
-        'TikTok': '<i class="fa-brands fa-tiktok text-cyan-400 text-xl"></i>',
-        'YouTube': '<i class="fa-brands fa-youtube text-red-500 text-xl"></i>',
-        'Facebook': '<i class="fa-brands fa-facebook text-blue-400 text-xl"></i>',
-        'Telegram': '<i class="fa-brands fa-telegram text-sky-400 text-xl"></i>',
-        'Shopee': '<i class="fa-solid fa-bag-shopping text-orange-400 text-xl"></i>',
-        'WhatsApp': '<i class="fa-brands fa-whatsapp text-green-400 text-xl"></i>',
-        'Spotify': '<i class="fa-brands fa-spotify text-green-400 text-xl"></i>',
-        'X': '<i class="fa-brands fa-x-twitter text-slate-200 text-xl"></i>',
-        'Threads': '<i class="fa-brands fa-threads text-slate-200 text-xl"></i>'
-      };
-      iconContainer.innerHTML = modalPlatformIcons[product.platform] || '<i class="fa-solid fa-globe text-royal-400 text-xl"></i>';
+window.closeOrderModal = function() {
+  // Tidak digunakan pada alur katalog ringkas; fungsi dipertahankan untuk kompatibilitas.
+  activeOrderProduct = null;
+  document.getElementById('catalog-selected-service')?.classList.add('hidden');
+};
 
-      const modal = document.getElementById('order-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => document.getElementById('target-input').focus(), 100);
-    };
-
-    window.closeOrderModal = function() {
-      const modal = document.getElementById('order-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      activeOrderProduct = null;
-    };
-
-    
-window.submitOrderToCart = function(event) {
+window.submitCatalogOrderToCart = function(event) {
   event.preventDefault();
-  if (!activeOrderProduct) return;
-
-  const targetAccount = document.getElementById('target-input').value.trim();
-  const quantityValue = document.getElementById('order-quantity').value.trim();
-  if (!quantityValue) {
-    showToast('Masukkan jumlah pesanan terlebih dahulu.', 'warning');
-    document.getElementById('order-quantity').focus();
+  if (!activeOrderProduct) {
+    showToast('Pilih layanan terlebih dahulu.', 'warning');
     return;
   }
-  const quantity = Number(quantityValue);
 
-  const baseQuantity = Number(activeOrderProduct.baseQuantity);
-  const basePrice = Number(activeOrderProduct.price);
-  const supplierMin = Number(activeOrderProduct.supplierMin || 1);
-  const supplierMax = Number(activeOrderProduct.supplierMax || 0);
-
-  if (!targetAccount) {
-    showToast('Masukkan target pesanan terlebih dahulu.', 'warning');
-    document.getElementById('target-input').focus();
+  const targetInput = document.getElementById('catalog-target-input');
+  const quantityInput = document.getElementById('catalog-order-quantity');
+  const target = targetInput.value.trim();
+  const quantityText = quantityInput.value.trim();
+  if (!target) {
+    showToast('Masukkan username atau link target terlebih dahulu.', 'warning');
+    targetInput.focus();
+    return;
+  }
+  if (!quantityText) {
+    showToast('Masukkan jumlah pesanan terlebih dahulu.', 'warning');
+    quantityInput.focus();
     return;
   }
 
   const targetConfig = getOrderTargetConfig(activeOrderProduct);
-  if (targetConfig.kind === 'content') {
-    let validContentUrl = false;
+  if (targetConfig.kind === 'content' || targetConfig.kind === 'link') {
+    let validUrl = false;
     try {
-      const parsedTarget = new URL(targetAccount);
-      validContentUrl = parsedTarget.protocol === 'http:' || parsedTarget.protocol === 'https:';
-    } catch (_) {
-      validContentUrl = false;
-    }
-    if (!validContentUrl) {
-      showToast('Untuk layanan ini, masukkan link postingan/video yang diawali https://.', 'warning');
-      document.getElementById('target-input').focus();
+      const parsed = new URL(target);
+      validUrl = parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch (_) { validUrl = false; }
+    if (!validUrl) {
+      showToast('Layanan ini membutuhkan link konten/target yang diawali https://.', 'warning');
+      targetInput.focus();
       return;
     }
   }
 
-  if (
-    !Number.isInteger(quantity) ||
-    quantity < supplierMin || (supplierMax > 0 && quantity > supplierMax) ||
-    !Number.isFinite(baseQuantity) ||
-    baseQuantity < 1
-  ) {
-    showToast(`Jumlah harus minimal ${supplierMin.toLocaleString('id-ID')}${supplierMax > 0 ? ` dan maksimal ${supplierMax.toLocaleString('id-ID')}` : ""} unit.`, "warning");
+  const quantity = Number(quantityText);
+  const min = Math.max(1, Number(activeOrderProduct.supplierMin || 1));
+  const max = Number(activeOrderProduct.supplierMax || 0);
+  const baseQuantity = Math.max(1, Number(activeOrderProduct.baseQuantity || 1000));
+  const basePrice = Number(activeOrderProduct.price || 0);
+  if (!Number.isInteger(quantity) || quantity < min || (max > 0 && quantity > max)) {
+    showToast(`Jumlah harus minimal ${min.toLocaleString('id-ID')}${max > 0 ? ` dan maksimal ${max.toLocaleString('id-ID')}` : ''} unit.`, 'warning');
+    quantityInput.focus();
+    return;
+  }
+  if (!Number.isFinite(basePrice) || basePrice < 0) {
+    showToast('Harga layanan tidak valid. Silakan hubungi admin.', 'warning');
     return;
   }
 
-  const totalPrice = Math.round(
-    (quantity / baseQuantity) * basePrice
-  );
-
-  const cartProduct = {
-    ...activeOrderProduct,
-    price: totalPrice
-  };
-
-  cart.push({
-    cartId: Date.now(),
-    product: cartProduct,
-    target: targetAccount,
-    quantity: quantity
-  });
-
+  const totalPrice = Math.round((quantity / baseQuantity) * basePrice);
+  const cartProduct = { ...activeOrderProduct, price: totalPrice };
+  cart.push({ cartId: Date.now() + Math.floor(Math.random() * 1000), product: cartProduct, target, quantity });
   updateCartUI();
-  closeOrderModal();
-  showToast(`Pesanan ${quantity} berhasil dimasukkan ke keranjang!`);
+  targetInput.value = '';
+  quantityInput.value = '';
+  updateCatalogOrderPrice();
+  showToast(`Pesanan ${quantity.toLocaleString('id-ID')} unit berhasil dimasukkan ke keranjang!`);
 };
 
+window.submitOrderToCart = window.submitCatalogOrderToCart;
 
     window.toggleCart = function() {
       const drawer = document.getElementById('cart-drawer');
@@ -3578,7 +3755,7 @@ function updateCartUI() {
         </div>
         <h4 class="font-bold text-white text-base">Keranjang Masih Kosong</h4>
         <p class="text-xs text-slate-400 mt-1 max-w-xs">
-          Pilih layanan Instagram atau TikTok lalu tekan tombol "Pesan Sekarang".
+          Pilih platform dan layanan dari daftar pilihan untuk mulai memesan.
         </p>
       </div>
     `;
@@ -3626,7 +3803,7 @@ function updateCartUI() {
     Target Akun
   </p>
   <p class="text-sm text-slate-200 break-all">
-    <i class="fa-solid fa-at text-royal-400 mr-1"></i>${item.target}
+    <i class="fa-solid fa-link text-royal-400 mr-1"></i>${item.target}
   </p>
 </div>
 
@@ -3726,6 +3903,24 @@ function updateCartUI() {
       const fallback = document.getElementById("qris-image-fallback");
       if (fallback) fallback.classList.remove("hidden");
     };
+
+    // Tutup picker dengan tombol Escape dan klik kategori di luar menu.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeServicePicker();
+        document.getElementById('service-category-menu')?.classList.add('hidden');
+        document.getElementById('service-category-select')?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const menu = document.getElementById('service-category-menu');
+      const trigger = document.getElementById('service-category-select');
+      if (menu && trigger && !menu.contains(event.target) && !trigger.contains(event.target)) {
+        menu.classList.add('hidden');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
 
     // Jalankan Inisialisasi Saat Halaman Dimuat
     document.addEventListener('DOMContentLoaded', () => {
