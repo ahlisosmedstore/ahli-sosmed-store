@@ -1175,9 +1175,9 @@
 
       <!-- TARGET AKUN -->
       <div>
-        <label for="target-input" class="block text-xs font-bold text-slate-200 mb-2">
+        <label for="target-input" id="target-input-label" class="block text-xs font-bold text-slate-200 mb-2">
           <i class="fa-solid fa-link text-royal-400 mr-1"></i>
-          Username Akun / Link Target
+          Username / Link Profil
           <span class="text-red-400">*</span>
         </label>
 
@@ -1185,13 +1185,14 @@
           type="text"
           id="target-input"
           required
-          placeholder="Contoh: @username_anda atau https://..."
+          inputmode="text"
+          placeholder="Contoh: @username atau link profil"
           class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-slate-700 focus:border-royal-500 focus:ring-1 focus:ring-royal-500 focus:outline-none text-sm text-white placeholder-slate-500"
         />
 
-        <p class="text-[11px] text-slate-500 mt-2">
+        <p id="target-input-help" class="text-[11px] text-slate-500 mt-2">
           <i class="fa-solid fa-circle-info mr-1"></i>
-          Pastikan akun tidak dalam mode privat (private).
+          Masukkan username atau link profil publik. Pastikan akun tidak privat.
         </p>
       </div>
 
@@ -3280,7 +3281,99 @@ function renderProducts() {
     };
 
     // Modal Order & Keranjang
-  
+
+// Menentukan jenis target sesuai layanan agar pelanggan tidak salah memasukkan data.
+function getOrderTargetConfig(product) {
+  const service = String(product?.service || '').trim().toLowerCase();
+  const name = String(product?.name || '').toLowerCase();
+  const profileServices = ['followers', 'follower', 'subscribers', 'subscriber', 'members', 'member'];
+  const contentServices = ['likes', 'like', 'views', 'view', 'komentar', 'comments', 'comment', 'shares', 'share', 'repost', 'save', 'saves', 'bookmark', 'bookmarks'];
+
+  // Utamakan kategori layanan yang sudah dipetakan admin/supplier.
+  // Nama produk hanya menjadi cadangan jika kategori tidak dikenali.
+  const isProfileService = profileServices.includes(service) ||
+    (!contentServices.includes(service) && /\b(followers?|subscribers?|members?)\b/.test(name));
+  if (isProfileService) {
+    if (service === 'members' || service === 'member' || (!profileServices.includes(service) && /\bmembers?\b/.test(name))) {
+      return {
+        kind: 'profile',
+        label: 'Username / Link Profil atau Grup',
+        placeholder: 'Contoh: @username atau link profil/grup',
+        help: 'Masukkan username atau link profil/grup publik sesuai layanan.'
+      };
+    }
+    if (service === 'subscribers' || service === 'subscriber' || (!profileServices.includes(service) && /\bsubscribers?\b/.test(name))) {
+      return {
+        kind: 'profile',
+        label: 'Link Channel / Profil',
+        placeholder: 'Contoh: https://youtube.com/@channel',
+        help: 'Masukkan link channel atau profil yang ingin ditambah pelanggan.'
+      };
+    }
+    return {
+      kind: 'profile',
+      label: 'Username / Link Profil',
+      placeholder: 'Contoh: @username atau link profil',
+      help: 'Masukkan username atau link profil publik. Pastikan akun tidak privat.'
+    };
+  }
+
+  const isContentService = contentServices.includes(service) ||
+    /\b(likes?|views?|watch|komentar|comments?|shares?|repost|retweet|saves?|bookmarks?)\b/.test(name);
+  if (isContentService) {
+    let action = 'save';
+    if (service === 'likes' || service === 'like' || (!contentServices.includes(service) && /\blikes?\b/.test(name))) action = 'like';
+    else if (service === 'views' || service === 'view' || (!contentServices.includes(service) && /\b(views?|watch)\b/.test(name))) action = 'view';
+    else if (service === 'komentar' || service === 'comments' || service === 'comment' || (!contentServices.includes(service) && /\b(komentar|comments?)\b/.test(name))) action = 'comment';
+    else if (service === 'shares' || service === 'share' || (!contentServices.includes(service) && /\bshares?\b/.test(name))) action = 'share';
+    else if (service === 'repost' || (!contentServices.includes(service) && /\b(repost|retweet)\b/.test(name))) action = 'repost';
+
+    const labels = {
+      like: 'Link Postingan / Video',
+      view: 'Link Video',
+      comment: 'Link Postingan / Video',
+      share: 'Link Postingan',
+      repost: 'Link Postingan',
+      save: 'Link Postingan / Video'
+    };
+    const examples = {
+      like: 'Tempel link postingan yang ingin ditambah like',
+      view: 'Tempel link video yang ingin ditambah views',
+      comment: 'Tempel link postingan/video tempat komentar diberikan',
+      share: 'Tempel link postingan yang ingin dibagikan',
+      repost: 'Tempel link postingan yang ingin di-repost',
+      save: 'Tempel link postingan/video yang ingin disimpan'
+    };
+    return {
+      kind: 'content',
+      label: labels[action],
+      placeholder: 'https://...',
+      help: examples[action] + '. Gunakan tautan konten, bukan username akun.'
+    };
+  }
+
+  return {
+    kind: 'link',
+    label: 'Link Target Layanan',
+    placeholder: 'Tempel link target sesuai layanan',
+    help: 'Masukkan tautan target yang diminta oleh layanan ini.'
+  };
+}
+function updateOrderTargetField(product) {
+  const config = getOrderTargetConfig(product);
+  const label = document.getElementById('target-input-label');
+  const input = document.getElementById('target-input');
+  const help = document.getElementById('target-input-help');
+  if (!label || !input || !help) return config;
+
+  label.innerHTML = `<i class=\"fa-solid fa-link text-royal-400 mr-1\"></i>${config.label} <span class=\"text-red-400\">*</span>`;
+  input.value = '';
+  input.placeholder = config.placeholder;
+  input.inputMode = config.kind === 'content' || config.kind === 'link' ? 'url' : 'text';
+  help.innerHTML = `<i class=\"fa-solid fa-circle-info mr-1\"></i>${config.help}`;
+  return config;
+}
+
 window.updateModalOrderPrice = function() {
   if (!activeOrderProduct) return;
 
@@ -3326,7 +3419,7 @@ window.updateModalOrderPrice = function() {
       document.getElementById('modal-product-title').textContent = product.name;
       document.getElementById('modal-product-desc').textContent = getCustomerFacingProductDescription(product);
       document.getElementById('modal-product-price').textContent = formatRupiah(product.price);
-      document.getElementById('target-input').value = '';
+      updateOrderTargetField(product);
       const quantityInput = document.getElementById('order-quantity');
       const minQuantity = Number(activeOrderProduct.supplierMin || 1);
       const maxQuantity = Number(activeOrderProduct.supplierMax || 0);
@@ -3383,7 +3476,27 @@ window.submitOrderToCart = function(event) {
   const supplierMin = Number(activeOrderProduct.supplierMin || 1);
   const supplierMax = Number(activeOrderProduct.supplierMax || 0);
 
-  if (!targetAccount) return;
+  if (!targetAccount) {
+    showToast('Masukkan target pesanan terlebih dahulu.', 'warning');
+    document.getElementById('target-input').focus();
+    return;
+  }
+
+  const targetConfig = getOrderTargetConfig(activeOrderProduct);
+  if (targetConfig.kind === 'content') {
+    let validContentUrl = false;
+    try {
+      const parsedTarget = new URL(targetAccount);
+      validContentUrl = parsedTarget.protocol === 'http:' || parsedTarget.protocol === 'https:';
+    } catch (_) {
+      validContentUrl = false;
+    }
+    if (!validContentUrl) {
+      showToast('Untuk layanan ini, masukkan link postingan/video yang diawali https://.', 'warning');
+      document.getElementById('target-input').focus();
+      return;
+    }
+  }
 
   if (
     !Number.isInteger(quantity) ||
