@@ -1643,6 +1643,8 @@
     let unsubDeposits = null;
     let unsubWalletProfile = null;
     let allDeposits = [];
+    // Mencegah satu sesi admin memulai dispatch yang sama berulang kali.
+    const autoDispatchingWalletOrders = new Set();
 
     // Path Koleksi Firestore Sesuai Struktur Aman
     const getProductsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'products');
@@ -1911,6 +1913,38 @@
       }
     }
 
+    // Pesanan yang dibayar dengan saldo sudah berstatus Diterima sejak checkout.
+    // Dispatch dijalankan dari sesi ADMIN agar token admin yang dipakai backend
+    // tidak pernah diberikan kepada browser pelanggan.
+    async function autoDispatchWalletSupplierOrders(orders) {
+      if (currentUserProfile?.role !== "admin" || !auth?.currentUser) return;
+
+      const candidates = (orders || []).filter(order =>
+        order.paymentMethod === "Saldo" &&
+        order.paymentStatus === "Diterima" &&
+        order.supplierAutoDispatch === true &&
+        Boolean(order.supplierServiceId) &&
+        !order.supplierOrderId &&
+        !["sending", "sent", "failed"].includes(order.supplierDispatchStatus)
+      );
+
+      for (const order of candidates) {
+        if (autoDispatchingWalletOrders.has(order.id)) continue;
+        autoDispatchingWalletOrders.add(order.id);
+        try {
+          const result = await submitIndosmmOrderForApprovedOrder(order.id);
+          if (result?.sent) {
+            showToast(`Pesanan saldo berhasil dikirim ke IndoSMM. ID: ${result.supplierOrderId}`, "success");
+          }
+        } catch (error) {
+          console.error("Dispatch otomatis pesanan saldo gagal:", order.id, error);
+          showToast(`Pesanan ${order.id} belum terkirim: ${error.message}. Periksa Riwayat Order IndoSMM sebelum mencoba ulang.`, "warning");
+        } finally {
+          autoDispatchingWalletOrders.delete(order.id);
+        }
+      }
+    }
+
     window.retryIndosmmOrder = async function(orderId) {
       const order = allOrders.find(item => item.id === orderId);
       if (!order || order.paymentStatus !== "Diterima" || !order.supplierServiceId || order.supplierOrderId) return;
@@ -2136,6 +2170,8 @@ function subscribePublicProducts() {
 
         if (isAdmin) {
           renderAdminOrders();
+          // Kirim otomatis pesanan saldo baru ketika sesi admin aktif.
+          autoDispatchWalletSupplierOrders(allOrders);
         } else {
           renderCustomerOrders();
         }
@@ -2560,6 +2596,7 @@ window.submitCartOrdersToFirestore = async function() {
             paymentMethod: "Saldo",
             paymentStatus: "Diterima",
             walletTransactionId: orderId,
+            supplierAutoDispatch: Boolean(item.product.supplierServiceId),
             status: "Pending",
             createdAt: now
           });
@@ -2884,7 +2921,7 @@ container.innerHTML = myOrders.map(order => `
       <span class="px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
         <i class="fa-solid fa-check"></i> Sudah Diterima
       </span>
-      ${order.supplierServiceId && !order.supplierOrderId && order.supplierDispatchStatus === 'failed' ? `<button onclick="retryIndosmmOrder('${order.id}')" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Periksa lalu coba lagi</button>` : ""}
+      ${order.supplierServiceId && !order.supplierOrderId && !["sending", "sent"].includes(order.supplierDispatchStatus) ? `<button onclick="retryIndosmmOrder('${order.id}')" class="px-3 py-2 rounded-lg ${order.supplierDispatchStatus === 'failed' ? 'bg-amber-600 hover:bg-amber-500' : 'bg-blue-600 hover:bg-blue-500'} text-white text-xs font-bold">${order.supplierDispatchStatus === 'failed' ? 'Periksa lalu coba lagi' : 'Kirim ke IndoSMM'}</button>` : ""}
     `}
   </div>
 </div>
