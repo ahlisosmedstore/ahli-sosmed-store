@@ -1,7 +1,4 @@
-
-import crypto from "node:crypto";
-import { getApps, initializeApp, cert } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";;
+import admin from "firebase-admin";
 
 function getDb() {
   if (!getApps().length) {

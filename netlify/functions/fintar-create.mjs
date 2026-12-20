@@ -1,9 +1,4 @@
-
-import { createRequire } from "node:module";
-import { randomUUID } from "node:crypto";
-
-const require = createRequire(import.meta.url);
-const admin = require("firebase-admin");
+import admin from "firebase-admin";
 
 function getFirebase() {
   if (!admin.apps.length) {
