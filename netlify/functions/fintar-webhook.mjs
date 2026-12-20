@@ -1,22 +1,22 @@
 
 import crypto from "node:crypto";
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const admin = require("firebase-admin");
+import { getApps, initializeApp, cert } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";;
 
 function getDb() {
-  if (!admin.apps.length) {
-      const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-          if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT belum disetel.");
+  if (!getApps().length) {
+    const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+    if (!raw) {
+      throw new Error("FIREBASE_SERVICE_ACCOUNT belum disetel.");
+    }
 
-              admin.initializeApp({
-                    credential: admin.credential.cert(JSON.parse(raw))
-                        });
-                          }
+    initializeApp({
+      credential: cert(JSON.parse(raw))
+    });
+  }
 
-                            return admin.firestore();
-                            }
+  return getFirestore();
+}
 
                             function verifySignature(rawBody, header, secret) {
                               if (!header || !secret) return false;
