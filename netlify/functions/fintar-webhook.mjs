@@ -26,8 +26,7 @@ function getDb() {
                                       if (!Number.isFinite(timestamp)) return false;
                                         if (Math.abs(Date.now() / 1000 - timestamp) > 300) return false;
 
-                                          const expected = crypto
-                                              .createHmac("sha256", secret)
+                                          const expected = createHmac("sha256", secret)
                                                   .update(`${timestamp}.${rawBody}`)
                                                       .digest();
 
