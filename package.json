@@ -1,24 +1,25 @@
 {
-  "name": "ahli-sosmed-store",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ahlisosmedstore/ahli-sosmed-store.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/ahlisosmedstore/ahli-sosmed-store/issues"
-  },
-  "homepage": "https://github.com/ahlisosmedstore/ahli-sosmed-store#readme",
-  "dependencies": {
-    "firebase-admin": "^14.7.0"
-  }
+    "name": "ahli-sosmed-store",
+      "version": "1.0.0",
+        "description": "",
+          "main": "index.js",
+            "scripts": {
+                "test": "echo \"Error: no test specified\" && exit 1"
+                  },
+                    "repository": {
+                        "type": "git",
+                            "url": "git+https://github.com/ahlisosmedstore/ahli-sosmed-store.git"
+                              },
+                                "keywords": [],
+                                  "author": "",
+                                    "license": "ISC",
+                                      "type": "commonjs",
+                                        "bugs": {
+                                            "url": "https://github.com/ahlisosmedstore/ahli-sosmed-store/issues"
+                                              },
+                                                "homepage": "https://github.com/ahlisosmedstore/ahli-sosmed-store#readme",
+                                                  "dependencies": {
+                                                      "firebase-admin": "^14.7.0"
+                                                        }
+                                                        }
 }

@@ -2,18 +2,19 @@ import admin from "firebase-admin";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 function getDb() {
-  if (!getApps().length) {
+  if (!admin.apps.length) {
     const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+
     if (!raw) {
       throw new Error("FIREBASE_SERVICE_ACCOUNT belum disetel.");
     }
 
-    initializeApp({
-      credential: cert(JSON.parse(raw))
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(raw))
     });
   }
 
-  return getFirestore();
+  return admin.firestore();
 }
 
                             function verifySignature(rawBody, header, secret) {

@@ -1,26 +1,27 @@
 import admin from "firebase-admin";
-
+import { randomUUID } from "node:crypto";
 function getFirebase() {
   if (!admin.apps.length) {
-      const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-          if (!raw) throw new Error("Firebase service account belum disetel.");
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!raw) throw new Error("Firebase service account belum disetel.");
 
-              const serviceAccount = JSON.parse(raw);
-                  admin.initializeApp({
-                        credential: admin.credential.cert(serviceAccount)
-                            });
-                              }
-                                return admin.firestore();
-                                }
+        const serviceAccount = JSON.parse(raw);
+          admin.initializeApp({
+                                   
+            credential: admin.credential.cert(serviceAccount)
+                  });
+                    }
+                return admin.firestore();
+                     }
 
-                                export const handler = async (event) => {
-                                  const headers = {
-                                      "Content-Type": "application/json",
-                                          "Cache-Control": "no-store"
-                                            };
+                   export const handler = async (event) => {
+                    const headers = {
+                     "Content-Type": "application/json",
+                     "Cache-Control": "no-store"
+                       };
 
-                                              const reply = (statusCode, data) => ({
-                                                  statusCode,
+                           const reply = (statusCode, data) => ({
+                           statusCode,
                                                       headers,
                                                           body: JSON.stringify(data)
                                                             });
