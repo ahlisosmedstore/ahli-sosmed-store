@@ -520,7 +520,8 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <!-- Tombol Keranjang Belanja -->
         <button 
-          onclick="toggleCart()" 
+          onclick="window.toggleCart()" 
+          id="header-cart-btn"
           aria-label="Buka Keranjang Belanja"
           class="relative p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-blue-500/20 text-slate-200 hover:text-white transition-all flex items-center gap-2 cursor-pointer"
         >
@@ -547,7 +548,7 @@
         <!-- Tombol Login / Logout -->
         <button 
           id="auth-btn"
-          onclick="handleAuthButtonClick()" 
+          onclick="window.handleAuthButtonClick()" 
           class="px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-xl bg-gradient-to-r from-royal-600 to-blue-700 hover:from-royal-500 hover:to-blue-600 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all flex items-center gap-2 cursor-pointer"
         >
           <i id="auth-btn-icon" class="fa-regular fa-user"></i>
@@ -561,18 +562,18 @@
   </header>
 
   <!-- Menu global: tersedia di katalog, dashboard pelanggan, dan dashboard admin -->
-  <div id="customer-menu-overlay" class="hidden fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeCustomerMenu()">
+  <div id="customer-menu-overlay" class="hidden fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) window.closeCustomerMenu()">
     <div class="absolute right-4 top-20 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-blue-400/25 bg-[#0b1830] shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between p-4 border-b border-slate-700/70">
         <div><p class="text-[10px] font-bold tracking-[.18em] text-blue-300">AHLI SOSMED STORE</p><h3 class="font-bold text-white mt-1">Menu</h3></div>
-        <button type="button" onclick="closeCustomerMenu()" class="w-9 h-9 rounded-lg bg-white/5 text-slate-300" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="window.closeCustomerMenu()" class="w-9 h-9 rounded-lg bg-white/5 text-slate-300" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-2 space-y-1">
-        <button type="button" id="global-menu-dashboard" onclick="closeCustomerMenu(); openUserDashboard()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-gauge"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Dashboard</span><span class="block text-[11px] text-slate-400">Buka halaman akun Anda</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
+        <button type="button" id="global-menu-dashboard" onclick="window.closeCustomerMenu(); openUserDashboard()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-gauge"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Dashboard</span><span class="block text-[11px] text-slate-400">Buka halaman akun Anda</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
         <button type="button" id="global-menu-orders" onclick="openCustomerOrders()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Riwayat Pesanan</span><span class="block text-[11px] text-slate-400">Lihat status dan detail pesanan</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
         <button type="button" id="global-menu-monitoring" onclick="openCustomerMonitoring()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Monitoring Layanan</span><span class="block text-[11px] text-slate-400">Pantau progres dan antrean pesanan</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
         <div class="my-1 border-t border-slate-700/60"></div>
-        <button type="button" onclick="closeCustomerMenu(); logoutUser()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-red-500/10 text-red-300"><span class="w-9 h-9 rounded-lg bg-red-500/10 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket"></i></span><span class="text-sm font-semibold">Logout</span></button>
+        <button type="button" onclick="window.closeCustomerMenu(); logoutUser()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-red-500/10 text-red-300"><span class="w-9 h-9 rounded-lg bg-red-500/10 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket"></i></span><span class="text-sm font-semibold">Logout</span></button>
       </div>
       <p class="px-4 pb-4 text-[10px] text-slate-500">Fitur baru nantinya bisa ditambahkan di menu ini.</p>
     </div>
@@ -940,7 +941,7 @@
       </div>
       <div class="rounded-2xl border border-slate-700/70 bg-navy-900 p-5">
         <p class="font-bold text-white">Deposit Saya</p>
-        <p class="text-xs text-slate-400 mt-1">Lihat status pengajuan saldo Anda.</p>
+        <p class="text-xs text-slate-400 mt-1">Pantau status deposit otomatis Anda.</p>
         <div id="customer-deposit-history" class="mt-3 space-y-2"><p class="text-xs text-slate-500">Memuat riwayat deposit...</p></div>
       </div>
     </div>
@@ -1160,36 +1161,28 @@
     </div>
   </section>
 
-  <!-- MODAL PENGAJUAN DEPOSIT -->
+  <!-- MODAL DEPOSIT OTOMATIS FINTAR -->
   <div id="deposit-modal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="w-full max-w-md rounded-2xl border border-blue-400/25 bg-[#081326] p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-extrabold text-white">Deposit Saldo</h3><button onclick="closeDepositModal()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300"><i class="fa-solid fa-xmark"></i></button></div>
-      <p class="text-sm text-slate-400 mb-4">Masukkan nominal deposit, bayar melalui QRIS, lalu unggah bukti pembayaran.</p>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-white">Deposit Saldo</h3>
+        <button type="button" onclick="window.closeDepositModal()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300" aria-label="Tutup modal deposit">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-sm text-slate-400 mb-4">Masukkan nominal deposit dan lanjutkan pembayaran melalui Fintar.</p>
       <label class="block text-xs text-slate-300 font-semibold mb-2" for="deposit-amount">Nominal Deposit (Rp)</label>
-      <input id="deposit-amount" type="number" min="10000" step="1000" inputmode="numeric" placeholder="Minimal Rp10.000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-white outline-none focus:border-blue-400" />
+      <input id="deposit-amount" type="number" min="10000" max="1000000" step="1000" inputmode="numeric" placeholder="Minimal Rp10.000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-white outline-none focus:border-blue-400" />
       <div class="mt-4 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4">
-  <p class="text-sm text-slate-400 mb-4">
-  Masukkan nominal deposit dan lanjutkan pembayaran melalui Fintar.
-</p>
-  <p class="mt-2 text-xs text-slate-400">
-    Saldo akan masuk otomatis setelah pembayaran berhasil dikonfirmasi.
-  </p>
-  <div class="flex gap-2 mt-5">
-      <button type="button"
-          onclick="closeDepositModal()"
-              class="flex-1 rounded-xl bg-slate-700 px-4 py-3 text-sm font-bold text-white">
-                  Batal
-                    </button>
-
-                      <button type="button"
-                          id="submit-deposit-btn"
-                              onclick="submitDepositRequest()"
-                                  class="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white">
-                                      Buat Pembayaran
-                                        </button>
-                                        </div>
-</div>
-
+        <p class="text-sm text-blue-200">Setelah menekan tombol Buat Pembayaran, Anda akan diarahkan ke halaman pembayaran Fintar. Pilih metode pembayaran yang tersedia dan selesaikan transaksi.</p>
+        <p class="mt-2 text-xs text-slate-400">Saldo akan masuk otomatis setelah pembayaran berhasil dikonfirmasi.</p>
+      </div>
+      <div class="flex gap-2 mt-5">
+        <button type="button" onclick="window.closeDepositModal()" class="flex-1 rounded-xl bg-slate-700 px-4 py-3 text-sm font-bold text-white">Batal</button>
+        <button type="button" id="submit-deposit-btn" onclick="window.submitDepositRequest()" class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-3 text-sm font-bold text-white">Buat Pembayaran</button>
+      </div>
+    </div>
+  </div>
 
   <!-- HALAMAN INFORMASI TOKO: SYARAT, REFUND, FAQ, KONTAK -->
   <main id="view-info-page" class="hidden flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -1230,7 +1223,7 @@
         <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Apakah saya perlu memberikan password akun?</summary><p class="mt-3 leading-relaxed text-slate-300">Tidak. Jangan berikan password, OTP, atau informasi rahasia akun kepada siapa pun.</p></details>
         <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Kapan pesanan mulai diproses?</summary><p class="mt-3 leading-relaxed text-slate-300">Pesanan diproses setelah pembayaran atau saldo terkonfirmasi. Waktu mulai bergantung pada layanan dan antrean penyedia.</p></details>
         <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Bagaimana cara mengecek status pesanan?</summary><p class="mt-3 leading-relaxed text-slate-300">Login ke akun toko, lalu buka menu Riwayat Pesanan atau Monitoring Layanan jika fitur tersebut tersedia.</p></details>
-        <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Bagaimana jika saldo belum masuk?</summary><p class="mt-3 leading-relaxed text-slate-300">Hubungi admin dengan menyertakan bukti pembayaran, nominal, dan waktu transaksi agar dapat diperiksa.</p></details>
+        <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Bagaimana jika saldo belum masuk?</summary><p class="mt-3 leading-relaxed text-slate-300">Periksa status transaksi dan ID deposit Anda. Jika pembayaran sudah berhasil tetapi saldo belum bertambah, hubungi admin dengan menyertakan ID transaksi dan nominal pembayaran.</p></details>
         <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Bagaimana jika pesanan gagal?</summary><p class="mt-3 leading-relaxed text-slate-300">Hubungi admin dan kirim ID pesanan. Pengajuan akan diperiksa berdasarkan status pesanan dan kebijakan refund.</p></details>
       </div>
     </section>
@@ -1303,7 +1296,7 @@
   </footer>
 
   <!-- ==================== DRAWER KERANJANG BELANJA ==================== -->
-  <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+  <div id="cart-overlay" onclick="window.toggleCart()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
   
   
 <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-navy-900 border-l border-blue-500/20 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
@@ -1314,7 +1307,7 @@
       <i class="fa-solid fa-bag-shopping text-royal-400 text-lg"></i>
       <h3 class="font-bold text-white text-base">Keranjang Belanja</h3>
     </div>
-    <button onclick="toggleCart()" class="w-9 h-9 rounded-lg bg-navy-800 text-slate-300 flex items-center justify-center">
+    <button onclick="window.toggleCart()" class="w-9 h-9 rounded-lg bg-navy-800 text-slate-300 flex items-center justify-center">
       <i class="fa-solid fa-xmark"></i>
     </button>
   </div>
@@ -1399,13 +1392,13 @@
 
       <!-- Tab Pilihan Mode Auth -->
       <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-navy-950 border border-slate-800 mb-6 mt-2">
-        <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-royal-600 text-white transition-all cursor-pointer">
+        <button type="button" id="tab-btn-login" onclick="window.switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-royal-600 text-white transition-all cursor-pointer">
           Login Pelanggan
         </button>
-        <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
+        <button type="button" id="tab-btn-register" onclick="window.switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
           Daftar Baru
         </button>
-        <button type="button" id="tab-btn-admin" onclick="switchAuthTab('admin')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-amber-400 transition-all cursor-pointer">
+        <button type="button" id="tab-btn-admin" onclick="window.switchAuthTab('admin')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-amber-400 transition-all cursor-pointer">
           Login Admin
         </button>
       </div>
@@ -2760,7 +2753,7 @@ if (!isAdmin) {
       } else {
         globalMenuTrigger?.classList.add('hidden');
         globalMenuTrigger?.classList.remove('flex');
-        closeCustomerMenu();
+        window.closeCustomerMenu();
         authBtnText.textContent = 'Login';
         authBtnIcon.className = 'fa-regular fa-user';
         headerDashBtn.classList.add('hidden');
@@ -2771,7 +2764,7 @@ if (!isAdmin) {
 
     window.handleAuthButtonClick = function() {
       if (currentUser && !currentUser.isAnonymous) {
-        logoutUser();
+        window.logoutUser();
       } else {
         window.openAuthModal();
       }
@@ -2820,7 +2813,7 @@ if (!isAdmin) {
         document.getElementById('customer-orders-view')?.classList.add('hidden');
         document.getElementById('customer-monitoring-view')?.classList.add('hidden');
         document.getElementById('customer-home-content')?.classList.remove('hidden');
-        closeCustomerMenu();
+        window.closeCustomerMenu();
         renderCustomerOrders();
       } else if (viewName === 'admin-dashboard') {
         viewAdmin.classList.remove('hidden');
@@ -2903,7 +2896,7 @@ window.submitCartOrdersToFirestore = async function() {
   }
 
   if (!currentUser || currentUser.isAnonymous) {
-    toggleCart();
+    window.toggleCart();
     window.openAuthModal();
     showToast("Silakan login terlebih dahulu.", "info");
     return;
@@ -3032,7 +3025,7 @@ window.submitCartOrdersToFirestore = async function() {
     }
 
     if (!cart.length) {
-      toggleCart();
+      window.toggleCart();
       showToast(`${completedCartIds.length} pesanan berhasil dibuat. Saldo otomatis dipotong.`, "success");
       switchView("customer-dashboard");
     } else if (completedCartIds.length) {
@@ -3052,63 +3045,66 @@ window.submitCartOrdersToFirestore = async function() {
 
 
     // =========================================================================
-    // DOMPET PELANGGAN & DEPOSIT QRIS MANUAL
+    // DOMPET PELANGGAN & DEPOSIT OTOMATIS FINTAR
     // =========================================================================
     window.openDepositModal = function() {
-      if (!currentUser || currentUser.isAnonymous) { window.openAuthModal(); return; }
+      if (!currentUser || currentUser.isAnonymous) {
+        window.openAuthModal();
+        return;
+      }
       const modal = document.getElementById('deposit-modal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     };
+
     window.closeDepositModal = function() {
       const modal = document.getElementById('deposit-modal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     };
-    
-window.submitDepositRequest = async function() {
-  if (!isFirebaseReady || !auth.currentUser || auth.currentUser.isAnonymous) {
-    return showToast("Silakan login terlebih dahulu.", "warning");
-  }
 
-  const amount = Number(document.getElementById("deposit-amount").value);
+    window.submitDepositRequest = async function() {
+      if (!isFirebaseReady || !auth?.currentUser || auth.currentUser.isAnonymous) {
+        return showToast('Silakan login terlebih dahulu.', 'warning');
+      }
 
-  if (!Number.isSafeInteger(amount) || amount < 10000 || amount > 1000000) {
-    return showToast("Minimal deposit Rp10.000 dan maksimal Rp1.000.000.", "warning");
-  }
+      const amount = Number(document.getElementById('deposit-amount')?.value);
+      if (!Number.isSafeInteger(amount) || amount < 10000 || amount > 1000000) {
+        return showToast('Minimal deposit Rp10.000 dan maksimal Rp1.000.000.', 'warning');
+      }
 
-  const btn = document.getElementById("submit-deposit-btn");
-  btn.disabled = true;
-  btn.textContent = "Membuat pembayaran...";
+      const btn = document.getElementById('submit-deposit-btn');
+      if (!btn) return showToast('Tombol pembayaran tidak ditemukan. Muat ulang halaman.', 'warning');
+      btn.disabled = true;
+      btn.textContent = 'Membuat pembayaran...';
 
-  try {
-    const token = await auth.currentUser.getIdToken();
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const response = await fetch('/.netlify/functions/fintar-create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ amount })
+        });
 
-    const response = await fetch("/.netlify/functions/fintar-create", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      },
-      body: JSON.stringify({ amount })
-    });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.checkout_url) {
+          throw new Error(result.error || `Gagal membuat pembayaran (HTTP ${response.status}).`);
+        }
 
-    const result = await response.json();
-
-    if (!response.ok || !result.checkout_url) {
-      throw new Error(result.error || "Gagal membuat pembayaran.");
-    }
-
-    showToast("Pembayaran berhasil dibuat. Mengalihkan ke Fintar...", "success");
-
-    window.location.href = result.checkout_url;
-
-  } catch (error) {
-    console.error("Deposit Fintar:", error);
-    showToast(error.message || "Gagal membuat pembayaran.", "warning");
-
-    btn.disabled = false;
-    btn.textContent = "Kirim Pengajuan";
-  }
-};
+        showToast('Pembayaran berhasil dibuat. Mengalihkan ke Fintar...', 'success');
+        window.location.assign(result.checkout_url);
+      } catch (error) {
+        console.error('Deposit Fintar gagal:', error);
+        showToast(error.message || 'Gagal membuat pembayaran.', 'warning');
+        btn.disabled = false;
+        btn.textContent = 'Buat Pembayaran';
+      }
+    };
 
     function renderCustomerDeposits() {
       const balanceEl = document.getElementById('cust-wallet-balance');
@@ -3116,13 +3112,13 @@ window.submitDepositRequest = async function() {
       const box = document.getElementById('customer-deposit-history');
       if (!box) return;
       if (!allDeposits.length) { box.innerHTML = '<p class="text-xs text-slate-500">Belum ada deposit.</p>'; return; }
-      box.innerHTML = allDeposits.slice(0, 5).map(d => `<div class="rounded-lg border border-slate-700/70 bg-slate-950/40 p-2"><div class="flex justify-between gap-2"><b class="text-xs text-white">${formatRupiah(d.amount)}</b><span class="text-[10px] ${d.status === 'Disetujui' ? 'text-emerald-400' : d.status === 'Ditolak' ? 'text-red-400' : 'text-amber-300'}">${escapeHtml(d.status || 'Menunggu Verifikasi')}</span></div><p class="text-[10px] text-slate-500 mt-1">${formatDate(d.createdAt)}</p></div>`).join('');
+      box.innerHTML = allDeposits.slice(0, 5).map(d => `<div class="rounded-lg border border-slate-700/70 bg-slate-950/40 p-2"><div class="flex justify-between gap-2"><b class="text-xs text-white">${formatRupiah(d.amount)}</b><span class="text-[10px] ${(['Disetujui', 'Dibayar'].includes(d.status) ? 'text-emerald-400' : ['Ditolak', 'Gagal Membuat Pembayaran', 'Kadaluarsa', 'Kedaluwarsa'].includes(d.status) ? 'text-red-400' : 'text-amber-300')}">${escapeHtml(d.status || 'Menunggu Verifikasi')}</span></div><p class="text-[10px] text-slate-500 mt-1">${formatDate(d.createdAt)}</p></div>`).join('');
     }
     function renderAdminDeposits() {
       const box = document.getElementById('admin-deposits-container');
       if (!box) return;
       if (!allDeposits.length) { box.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Belum ada pengajuan deposit.</p>'; return; }
-      box.innerHTML = allDeposits.map(d => `<div class="rounded-xl border border-blue-500/15 bg-navy-800/80 p-4"><div class="flex flex-wrap justify-between gap-2"><div><p class="font-bold text-white">${escapeHtml(d.customerName || 'Pelanggan')}</p><p class="text-xs text-slate-400">${escapeHtml(d.customerEmail || '')} • ${formatDate(d.createdAt)}</p></div><b class="text-lg text-blue-300">${formatRupiah(d.amount)}</b></div><p class="text-xs mt-2 ${d.status === 'Disetujui' ? 'text-emerald-400' : d.status === 'Ditolak' ? 'text-red-400' : 'text-amber-300'}">${escapeHtml(d.status || 'Menunggu Verifikasi')}</p><div class="flex flex-wrap gap-2 mt-3"><button onclick="viewDepositProof('${d.id}')" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white">Lihat Bukti QRIS</button>${d.status === 'Menunggu Verifikasi' ? `<button onclick="reviewDeposit('${d.id}','approve')" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">Setujui & Tambah Saldo</button><button onclick="reviewDeposit('${d.id}','reject')" class="rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white">Tolak</button>` : ''}</div></div>`).join('');
+      box.innerHTML = allDeposits.map(d => `<div class="rounded-xl border border-blue-500/15 bg-navy-800/80 p-4"><div class="flex flex-wrap justify-between gap-2"><div><p class="font-bold text-white">${escapeHtml(d.customerName || 'Pelanggan')}</p><p class="text-xs text-slate-400">${escapeHtml(d.customerEmail || '')} • ${formatDate(d.createdAt)}</p></div><b class="text-lg text-blue-300">${formatRupiah(d.amount)}</b></div><p class="text-xs mt-2 ${(['Disetujui', 'Dibayar'].includes(d.status) ? 'text-emerald-400' : ['Ditolak', 'Gagal Membuat Pembayaran', 'Kadaluarsa', 'Kedaluwarsa'].includes(d.status) ? 'text-red-400' : 'text-amber-300')}">${escapeHtml(d.status || 'Menunggu Verifikasi')}</p><div class="flex flex-wrap gap-2 mt-3"><button onclick="viewDepositProof('${d.id}')" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white">Lihat Bukti QRIS</button>${d.status === 'Menunggu Verifikasi' ? `<button onclick="reviewDeposit('${d.id}','approve')" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">Setujui & Tambah Saldo</button><button onclick="reviewDeposit('${d.id}','reject')" class="rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white">Tolak</button>` : ''}</div></div>`).join('');
     }
     window.viewDepositProof = async function(id) {
       const item = allDeposits.find(d => d.id === id);
@@ -3180,7 +3176,7 @@ window.submitDepositRequest = async function() {
       customerMonitoringTimer = null;
     }
     window.openCustomerOrders = function() {
-      closeCustomerMenu();
+      window.closeCustomerMenu();
       stopCustomerMonitoringTimer();
       document.getElementById('customer-home-content')?.classList.add('hidden');
       document.getElementById('customer-monitoring-view')?.classList.add('hidden');
@@ -3246,7 +3242,7 @@ window.submitDepositRequest = async function() {
       }
     };
     window.openCustomerMonitoring = function() {
-      closeCustomerMenu();
+      window.closeCustomerMenu();
       if (!currentUser || currentUserProfile?.role === 'admin') { showToast('Monitoring tersedia untuk akun pelanggan.','info'); return; }
       document.getElementById('customer-home-content')?.classList.add('hidden');
       document.getElementById('customer-orders-view')?.classList.add('hidden');
@@ -4592,7 +4588,7 @@ function updateCartUI() {
     // Tutup picker dengan tombol Escape dan klik kategori di luar menu.
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        closeCustomerMenu();
+        window.closeCustomerMenu();
         closeServicePicker();
         document.getElementById('service-category-menu')?.classList.add('hidden');
         document.getElementById('service-category-select')?.setAttribute('aria-expanded', 'false');
@@ -4615,5 +4611,85 @@ function updateCartUI() {
       initFirebase();
     });
   </script>
+
+<script>
+(function installAhliHeaderButtonBridge() {
+  function openLoginFallback() {
+    const modal = document.getElementById('auth-modal');
+    if (!modal) {
+      console.error('Modal login #auth-modal tidak ditemukan.');
+      return;
+    }
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    const forms = {
+      login: document.getElementById('form-customer-login'),
+      register: document.getElementById('form-customer-register'),
+      admin: document.getElementById('form-admin-login')
+    };
+    Object.entries(forms).forEach(([key, form]) => {
+      if (form) form.classList.toggle('hidden', key !== 'login');
+      const tab = document.getElementById(`tab-btn-${key}`);
+      if (tab) {
+        tab.className = key === 'login'
+          ? 'py-2 rounded-lg text-xs font-bold bg-royal-600 text-white transition-all cursor-pointer'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer';
+      }
+    });
+  }
+
+  function openCartFallback() {
+    const drawer = document.getElementById('cart-drawer');
+    const overlay = document.getElementById('cart-overlay');
+    if (!drawer || !overlay) {
+      console.error('Elemen keranjang tidak ditemukan.');
+      return;
+    }
+    drawer.classList.remove('translate-x-full');
+    overlay.classList.remove('hidden');
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const authButton = target.closest('#auth-btn');
+    if (authButton) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        if (typeof window.handleAuthButtonClick === 'function') {
+          window.handleAuthButtonClick();
+        } else if (typeof window.openAuthModal === 'function') {
+          window.openAuthModal('login');
+        } else {
+          openLoginFallback();
+        }
+      } catch (error) {
+        console.error('Tombol Login gagal:', error);
+        openLoginFallback();
+      }
+      return;
+    }
+
+    const cartButton = target.closest('#header-cart-btn, [aria-label="Buka Keranjang Belanja"]');
+    if (cartButton) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        if (typeof window.toggleCart === 'function') {
+          window.toggleCart();
+        } else {
+          openCartFallback();
+        }
+      } catch (error) {
+        console.error('Tombol keranjang gagal:', error);
+        openCartFallback();
+      }
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
