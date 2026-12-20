@@ -2684,7 +2684,9 @@ if (!digits.startsWith("62")) {
 
 const normalized = "+" + digits;
 
-if (!/^\+628\d{8,11}$/.test(normalized)) {      }
+if (!/^\+628\d{8,11}$/.test(normalized)) {
+  throw new Error("Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx atau +628xxxxxxxxxx.");
+}
       return normalized;
     }
 
@@ -2756,7 +2758,7 @@ if (!/^\+628\d{8,11}$/.test(normalized)) {      }
         showToast("Sesi OTP tidak tersedia. Coba kirim ulang SMS atau gunakan email.", "warning");
         return;
       }
-      if (!/^\\d{6}$/.test(code)) {
+      if (!/^\d{6}$/.test(code)) {
         showToast("Masukkan kode OTP 6 digit.", "warning");
         return;
       }
