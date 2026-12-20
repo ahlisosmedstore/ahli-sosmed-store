@@ -1167,13 +1167,28 @@
       <p class="text-sm text-slate-400 mb-4">Masukkan nominal deposit, bayar melalui QRIS, lalu unggah bukti pembayaran.</p>
       <label class="block text-xs text-slate-300 font-semibold mb-2" for="deposit-amount">Nominal Deposit (Rp)</label>
       <input id="deposit-amount" type="number" min="10000" step="1000" inputmode="numeric" placeholder="Minimal Rp10.000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-white outline-none focus:border-blue-400" />
-      <div class="mt-4 rounded-xl bg-white p-3 text-center"><img src="./qris-ahli-sosmed.webp" alt="QRIS AHLI SOSMED STORE" class="mx-auto max-h-64 w-auto object-contain"/><p class="text-xs text-slate-600 mt-2">Scan QRIS untuk membayar deposit</p></div>
-      <label class="block text-xs text-slate-300 font-semibold mt-4 mb-2" for="deposit-proof-input">Bukti pembayaran QRIS</label>
-      <input id="deposit-proof-input" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-white" />
-      <p class="text-[11px] text-slate-500 mt-2">Minimal Rp10.000. Maksimal ukuran bukti 5 MB. Saldo diproses setelah verifikasi admin.</p>
-      <div class="flex gap-2 mt-5"><button onclick="closeDepositModal()" class="flex-1 rounded-xl bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-300">Batal</button><button id="submit-deposit-btn" onclick="submitDepositRequest()" class="flex-1 rounded-xl bg-royal-600 hover:bg-royal-500 px-4 py-3 text-sm font-bold text-white">Kirim Pengajuan</button></div>
-    </div>
-  </div>
+      <div class="mt-4 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4">
+  <p class="text-sm text-slate-400 mb-4">
+  Masukkan nominal deposit dan lanjutkan pembayaran melalui Fintar.
+</p>
+  <p class="mt-2 text-xs text-slate-400">
+    Saldo akan masuk otomatis setelah pembayaran berhasil dikonfirmasi.
+  </p>
+  <div class="flex gap-2 mt-5">
+      <button type="button"
+          onclick="closeDepositModal()"
+              class="flex-1 rounded-xl bg-slate-700 px-4 py-3 text-sm font-bold text-white">
+                  Batal
+                    </button>
+
+                      <button type="button"
+                          id="submit-deposit-btn"
+                              onclick="submitDepositRequest()"
+                                  class="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white">
+                                      Buat Pembayaran
+                                        </button>
+                                        </div>
+</div>
 
 
   <!-- HALAMAN INFORMASI TOKO: SYARAT, REFUND, FAQ, KONTAK -->
