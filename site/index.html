@@ -2773,13 +2773,13 @@ if (!isAdmin) {
       if (currentUser && !currentUser.isAnonymous) {
         logoutUser();
       } else {
-        openAuthModal();
+        window.openAuthModal();
       }
     };
 
     window.openUserDashboard = function() {
       if (!currentUserProfile) {
-        openAuthModal();
+        window.openAuthModal();
         return;
       }
       if (currentUserProfile.role === 'admin') {
@@ -2904,7 +2904,7 @@ window.submitCartOrdersToFirestore = async function() {
 
   if (!currentUser || currentUser.isAnonymous) {
     toggleCart();
-    openAuthModal();
+    window.openAuthModal();
     showToast("Silakan login terlebih dahulu.", "info");
     return;
   }
@@ -3055,7 +3055,7 @@ window.submitCartOrdersToFirestore = async function() {
     // DOMPET PELANGGAN & DEPOSIT QRIS MANUAL
     // =========================================================================
     window.openDepositModal = function() {
-      if (!currentUser || currentUser.isAnonymous) { openAuthModal(); return; }
+      if (!currentUser || currentUser.isAnonymous) { window.openAuthModal(); return; }
       const modal = document.getElementById('deposit-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
     };
@@ -4511,7 +4511,7 @@ function updateCartUI() {
       const modal = document.getElementById('auth-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      switchAuthTab(defaultTab);
+      window.switchAuthTab(defaultTab);
     };
 
     window.closeAuthModal = function() {
