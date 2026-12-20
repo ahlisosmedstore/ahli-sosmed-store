@@ -581,6 +581,7 @@
       <div class="p-2 space-y-1">
         <button type="button" id="global-menu-dashboard" onclick="window.closeCustomerMenu(); openUserDashboard()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-gauge"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Dashboard</span><span class="block text-[11px] text-slate-400">Buka halaman akun Anda</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
         <button type="button" id="global-menu-orders" onclick="openCustomerOrders()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Riwayat Pesanan</span><span class="block text-[11px] text-slate-400">Lihat status dan detail pesanan</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
+        <button type="button" id="global-menu-security" onclick="window.closeCustomerMenu(); window.openCustomerSecurity()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-300 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Keamanan Akun</span><span class="block text-[11px] text-slate-400">Verifikasi akun dan ganti password</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
         <button type="button" id="global-menu-monitoring" onclick="openCustomerMonitoring()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-blue-500/10 text-slate-100"><span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span><span class="flex-1"><span class="block text-sm font-semibold">Monitoring Layanan</span><span class="block text-[11px] text-slate-400">Pantau progres dan antrean pesanan</span></span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
         <div class="my-1 border-t border-slate-700/60"></div>
         <button type="button" onclick="window.closeCustomerMenu(); logoutUser()" class="w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-red-500/10 text-red-300"><span class="w-9 h-9 rounded-lg bg-red-500/10 flex items-center justify-center"><i class="fa-solid fa-right-from-bracket"></i></span><span class="text-sm font-semibold">Logout</span></button>
@@ -956,6 +957,39 @@
       </div>
     </div>
 
+      <section id="customer-security-panel" class="mt-5 rounded-2xl border border-blue-400/20 bg-navy-900/90 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-blue-300"></i>
+              <h3 class="font-bold text-white">Keamanan Akun</h3>
+            </div>
+            <p id="customer-verification-status" class="mt-1 text-xs text-slate-400">Memeriksa status verifikasi akun...</p>
+          </div>
+          <button type="button" onclick="window.togglePasswordChangeForm()" class="shrink-0 px-4 py-2.5 rounded-xl border border-blue-400/25 bg-blue-500/10 text-blue-200 text-xs font-bold hover:bg-blue-500/20">
+            <i class="fa-solid fa-key mr-1.5"></i>Ubah Password
+          </button>
+        </div>
+        <form id="customer-password-change-form" onsubmit="window.handleCustomerPasswordChange(event)" class="hidden mt-4 pt-4 border-t border-slate-700/70 space-y-3">
+          <div>
+            <label for="cust-current-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Password saat ini</label>
+            <input type="password" id="cust-current-password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 focus:border-royal-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="cust-new-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Password baru</label>
+            <input type="password" id="cust-new-password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 focus:border-royal-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="cust-confirm-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Ulangi password baru</label>
+            <input type="password" id="cust-confirm-password" required minlength="6" autocomplete="new-password" placeholder="Ketik ulang password baru" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 focus:border-royal-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button type="submit" id="btn-save-customer-password" class="flex-1 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-500 text-white text-xs font-bold">Simpan Password Baru</button>
+            <button type="button" onclick="window.togglePasswordChangeForm(false)" class="px-4 py-2.5 rounded-xl border border-slate-600 text-slate-300 text-xs font-semibold">Batal</button>
+          </div>
+          <p class="text-[10px] text-slate-500">Untuk keamanan, masukkan password lama sebelum mengganti password.</p>
+        </form>
+      </section>
     </div><!-- /customer-home-content -->
 
     <!-- Halaman Riwayat Pesanan: dibuka melalui menu hamburger -->
@@ -1430,6 +1464,7 @@
         <button type="submit" id="btn-submit-cust-login" class="w-full py-3 rounded-xl bg-gradient-to-r from-royal-600 to-blue-700 hover:from-royal-500 hover:to-blue-600 text-white text-sm font-bold shadow-lg shadow-blue-600/25 transition-all cursor-pointer">
           Masuk ke Dashboard Pelanggan
         </button>
+        <button type="button" onclick="window.sendPasswordResetFromLogin()" class="w-full text-center text-xs font-semibold text-blue-300 hover:text-blue-200">Lupa kata sandi? Kirim tautan reset ke email</button>
       </form>
 
       <!-- FORM 2: REGISTRASI PELANGGAN -->
@@ -1454,9 +1489,24 @@
           <label class="block text-xs font-semibold text-slate-300 mb-1">Kata Sandi</label>
           <input type="password" id="reg-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 focus:border-royal-500 focus:outline-none text-sm text-white" />
         </div>
+        <div id="register-recaptcha-container" class="flex justify-center"></div>
         <button type="submit" id="btn-submit-register" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-sm font-bold shadow-lg transition-all cursor-pointer">
           Daftar Sekarang
         </button>
+        <div id="register-otp-panel" class="hidden rounded-xl border border-blue-400/25 bg-blue-500/5 p-3.5 space-y-3">
+          <div>
+            <p class="text-sm font-bold text-white">Verifikasi Nomor WhatsApp</p>
+            <p id="register-otp-message" class="mt-1 text-xs text-slate-400">Masukkan kode 6 digit yang dikirim melalui SMS.</p>
+          </div>
+          <input type="text" id="register-otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Masukkan 6 digit OTP" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-slate-700 focus:border-royal-500 focus:outline-none text-sm text-white tracking-[.35em] text-center" />
+          <button type="button" id="btn-verify-register-otp" onclick="window.verifyRegisterOtp()" class="w-full py-2.5 rounded-xl bg-royal-600 hover:bg-royal-500 text-white text-sm font-bold">Verifikasi OTP</button>
+          <button type="button" id="btn-resend-register-otp" onclick="window.resendRegisterOtp()" class="w-full py-2 rounded-xl border border-blue-400/25 text-blue-200 text-xs font-semibold">Kirim ulang SMS</button>
+          <div class="border-t border-slate-700/70 pt-3">
+            <p class="text-[11px] text-slate-400 mb-2">SMS tidak masuk atau pengiriman gagal?</p>
+            <button type="button" id="btn-register-email-fallback" onclick="window.useRegisterEmailFallback()" class="w-full py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-bold">Gunakan verifikasi email</button>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-500 text-center">SMS OTP dapat dikenakan biaya operator. Jika SMS gagal, verifikasi email dapat digunakan sebagai alternatif.</p>
       </form>
 
       <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
@@ -1618,7 +1668,17 @@
     signInWithEmailAndPassword,
     signOut,
     onAuthStateChanged,
-    signInWithCustomToken
+    signInWithCustomToken,
+    PhoneAuthProvider,
+    RecaptchaVerifier,
+    linkWithCredential,
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    deleteUser,
+    EmailAuthProvider,
+    reauthenticateWithCredential,
+    updatePassword,
+    reload
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
   import {
@@ -1751,6 +1811,12 @@
 
     // State Aplikasi
     let app, auth, db;
+    // Registrasi pelanggan: SMS OTP dengan fallback verifikasi email.
+    let registrationInProgress = false;
+    let registrationRecaptchaVerifier = null;
+    let pendingRegistrationVerificationId = null;
+    let pendingRegistrationUser = null;
+    let pendingRegistrationPhone = "";
     let isFirebaseReady = false;
     let currentUser = null;
     let currentUserProfile = null; // { name, email, whatsapp, role: 'customer' | 'admin' }
@@ -2393,6 +2459,7 @@
         onAuthStateChanged(auth, async (user) => {
           currentUser = user;
           if (user && !user.isAnonymous) {
+            if (registrationInProgress) return;
             await loadUserProfileAndListeners(user);
           } else {
             currentUserProfile = null;
@@ -2415,6 +2482,16 @@
 
 async function loadUserProfileAndListeners(user) {
   try {
+    await reload(user);
+    const profileCheck = await getDoc(getUserDocRef(user.uid));
+    const profileForGate = profileCheck.exists() ? profileCheck.data() : null;
+    if (profileForGate?.accountVerificationRequired === true
+        && !user.phoneNumber && !user.emailVerified) {
+      showToast("Akun belum terverifikasi. Verifikasi melalui SMS atau email sebelum mengakses toko.", "warning");
+      await signOut(auth);
+      return;
+    }
+    await user.getIdToken(true);
     const tokenResult = await user.getIdTokenResult(true);
     const isAdmin = tokenResult.claims.admin === true;
 
@@ -2452,8 +2529,11 @@ async function loadUserProfileAndListeners(user) {
     }
 
     updateAuthUI(currentUserProfile);
+    updateCustomerSecurityStatus(user, currentUserProfile);
     const monitoringMenuButton = document.getElementById('global-menu-monitoring');
     if (monitoringMenuButton) monitoringMenuButton.classList.toggle('hidden', isAdmin);
+    const securityMenuButton = document.getElementById('global-menu-security');
+    if (securityMenuButton) securityMenuButton.classList.toggle('hidden', isAdmin);
     if (unsubWalletProfile) unsubWalletProfile();
     unsubWalletProfile = onSnapshot(getUserDocRef(user.uid), (profileSnap) => {
       if (profileSnap.exists()) {
@@ -2461,6 +2541,7 @@ async function loadUserProfileAndListeners(user) {
         const balanceEl = document.getElementById('cust-wallet-balance');
         if (balanceEl) balanceEl.textContent = formatRupiah(Number(currentUserProfile.balance || 0));
         if (typeof updateCartUI === 'function') updateCartUI();
+        updateCustomerSecurityStatus(user, currentUserProfile);
       }
     }, (error) => console.error('Gagal memantau saldo:', error));
     subscribePublicProducts();
@@ -2588,6 +2669,153 @@ function subscribePublicProducts() {
     }
 
     // =========================================================================
+    // VERIFIKASI NOMOR HP DAN EMAIL ALTERNATIF
+    // =========================================================================
+    function normalizeIndonesianPhone(value) {
+      let digits = String(value || "").replace(/\\D/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
+      if (!digits.startsWith("62")) throw new Error("Gunakan nomor Indonesia dengan awalan 08 atau +62.");
+      const normalized = "+" + digits;
+      if (!/^\\+62\\d{8,12}$/.test(normalized)) {
+        throw new Error("Nomor HP tidak valid. Contoh: 081234567890.");
+      }
+      return normalized;
+    }
+
+    function clearRegistrationRecaptcha() {
+      if (registrationRecaptchaVerifier) {
+        try { registrationRecaptchaVerifier.clear(); } catch (error) { console.warn("reCAPTCHA cleanup:", error); }
+        registrationRecaptchaVerifier = null;
+      }
+      const container = document.getElementById("register-recaptcha-container");
+      if (container) container.innerHTML = "";
+    }
+
+    function showRegistrationOtpPanel(message, showFallback = true) {
+      const panel = document.getElementById("register-otp-panel");
+      const status = document.getElementById("register-otp-message");
+      const fallback = document.getElementById("btn-register-email-fallback");
+      const submit = document.getElementById("btn-submit-register");
+      panel?.classList.remove("hidden");
+      if (status) status.textContent = message;
+      if (fallback) fallback.classList.toggle("hidden", !showFallback);
+      if (submit) submit.classList.add("hidden");
+    }
+
+    async function requestRegistrationSms() {
+      if (!pendingRegistrationUser || !pendingRegistrationPhone) {
+        throw new Error("Sesi pendaftaran tidak ditemukan. Silakan mulai pendaftaran kembali.");
+      }
+      clearRegistrationRecaptcha();
+      const container = document.getElementById("register-recaptcha-container");
+      container?.classList.remove("hidden");
+      registrationRecaptchaVerifier = new RecaptchaVerifier(auth, "register-recaptcha-container", {
+        size: "normal",
+        "expired-callback": () => {
+          const status = document.getElementById("register-otp-message");
+          if (status) status.textContent = "Verifikasi keamanan kedaluwarsa. Tekan Kirim ulang SMS.";
+        }
+      });
+      await registrationRecaptchaVerifier.render();
+      const provider = new PhoneAuthProvider(auth);
+      pendingRegistrationVerificationId = await provider.verifyPhoneNumber(
+        pendingRegistrationPhone,
+        registrationRecaptchaVerifier
+      );
+      showRegistrationOtpPanel(`Kode verifikasi telah dikirim ke ${pendingRegistrationPhone}. Masukkan 6 digit kode SMS.`, true);
+      return true;
+    }
+
+    window.resendRegisterOtp = async function() {
+      const btn = document.getElementById("btn-resend-register-otp");
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = "Mengirim SMS..."; }
+        const status = document.getElementById("register-otp-message");
+        if (status) status.textContent = "Meminta kode SMS baru. Selesaikan reCAPTCHA jika diminta.";
+        await requestRegistrationSms();
+        showToast("Permintaan OTP SMS berhasil dikirim.", "success");
+      } catch (error) {
+        console.error("Pengiriman ulang OTP gagal:", error);
+        showRegistrationOtpPanel("SMS tidak berhasil dikirim. Kamu bisa mencoba lagi atau memilih verifikasi email.", true);
+        showToast("Gagal mengirim SMS OTP: " + (error.message || error.code || "kesalahan Firebase"), "warning");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Kirim ulang SMS"; }
+      }
+    };
+
+    window.verifyRegisterOtp = async function() {
+      const code = String(document.getElementById("register-otp-code")?.value || "").trim();
+      const btn = document.getElementById("btn-verify-register-otp");
+      if (!pendingRegistrationUser || !pendingRegistrationVerificationId) {
+        showToast("Sesi OTP tidak tersedia. Coba kirim ulang SMS atau gunakan email.", "warning");
+        return;
+      }
+      if (!/^\\d{6}$/.test(code)) {
+        showToast("Masukkan kode OTP 6 digit.", "warning");
+        return;
+      }
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = "Memverifikasi..."; }
+        const phoneCredential = PhoneAuthProvider.credential(pendingRegistrationVerificationId, code);
+        const linked = await linkWithCredential(pendingRegistrationUser, phoneCredential);
+        await reload(linked.user);
+        await linked.user.getIdToken(true);
+        await updateDoc(getUserDocRef(linked.user.uid), {
+          whatsapp: pendingRegistrationPhone,
+          whatsappVerified: true,
+          verificationMethod: "sms",
+          accountVerificationRequired: true
+        });
+        registrationInProgress = false;
+        clearRegistrationRecaptcha();
+        pendingRegistrationVerificationId = null;
+        pendingRegistrationUser = null;
+        pendingRegistrationPhone = "";
+        document.getElementById("register-otp-panel")?.classList.add("hidden");
+        document.getElementById("btn-submit-register")?.classList.remove("hidden");
+        await loadUserProfileAndListeners(linked.user);
+        window.closeAuthModal();
+        window.switchView("customer-dashboard");
+        showToast("Nomor berhasil diverifikasi. Akun kamu sudah aktif.", "success");
+      } catch (error) {
+        console.error("Verifikasi OTP gagal:", error);
+        let message = "Kode OTP salah atau sudah kedaluwarsa. Periksa SMS dan coba lagi.";
+        if (error.code === "auth/credential-already-in-use") message = "Nomor ini sudah terhubung ke akun lain. Gunakan email terverifikasi atau nomor lain.";
+        if (error.code === "auth/invalid-verification-code") message = "Kode OTP salah. Periksa kembali 6 digit kode.";
+        showToast(message, "warning");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Verifikasi OTP"; }
+      }
+    };
+
+    window.useRegisterEmailFallback = async function() {
+      if (!pendingRegistrationUser) {
+        showToast("Sesi pendaftaran tidak ditemukan. Silakan daftar kembali.", "warning");
+        return;
+      }
+      const btn = document.getElementById("btn-register-email-fallback");
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = "Mengirim tautan email..."; }
+        await sendEmailVerification(pendingRegistrationUser);
+        registrationInProgress = false;
+        clearRegistrationRecaptcha();
+        pendingRegistrationVerificationId = null;
+        pendingRegistrationUser = null;
+        pendingRegistrationPhone = "";
+        await signOut(auth);
+        window.closeAuthModal();
+        window.switchView("store");
+        showToast("Tautan verifikasi dikirim ke email. Buka email tersebut, verifikasi, lalu login kembali.", "success");
+      } catch (error) {
+        console.error("Fallback email gagal:", error);
+        showToast("Gagal mengirim verifikasi email: " + (error.message || error.code || "kesalahan Firebase"), "warning");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Gunakan verifikasi email"; }
+      }
+    };
+
+    // =========================================================================
     // FUNGSI AUTENTIKASI (REGISTRASI, LOGIN PELANGGAN, LOGIN ADMIN, LOGOUT)
     // =========================================================================
     window.handleCustomerRegister = async function(event) {
@@ -2596,40 +2824,93 @@ function subscribePublicProducts() {
         showToast("Hubungkan konfigurasi Firebase terlebih dahulu!", "warning");
         return;
       }
+      if (pendingRegistrationUser) {
+        showToast("Selesaikan verifikasi SMS atau gunakan alternatif email terlebih dahulu.", "info");
+        return;
+      }
 
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim();
-      const whatsapp = document.getElementById('reg-whatsapp').value.trim();
+      const rawPhone = document.getElementById('reg-whatsapp').value.trim();
       const password = document.getElementById('reg-password').value;
       const btn = document.getElementById('btn-submit-register');
+      let createdUser = null;
+      let profileCreated = false;
+
+      if (!name || !email || !password) {
+        showToast("Lengkapi nama, email, dan password.", "warning");
+        return;
+      }
+
+      let whatsapp;
+      try {
+        whatsapp = normalizeIndonesianPhone(rawPhone);
+      } catch (error) {
+        showToast(error.message, "warning");
+        return;
+      }
 
       try {
         btn.disabled = true;
-        btn.textContent = 'Mendaftarkan Akun...';
-
+        btn.textContent = "Membuat akun...";
+        registrationInProgress = true;
         const cred = await createUserWithEmailAndPassword(auth, email, password);
+        createdUser = cred.user;
+        pendingRegistrationUser = cred.user;
+        pendingRegistrationPhone = whatsapp;
+
         const profileData = {
           uid: cred.user.uid,
           name,
           email,
           whatsapp,
-          role: 'customer',
+          role: "customer",
+          balance: 0,
+          accountVerificationRequired: true,
+          whatsappVerified: false,
+          verificationMethod: "pending",
           createdAt: new Date().toISOString()
         };
-
         await setDoc(getUserDocRef(cred.user.uid), profileData);
-        closeAuthModal();
-        showToast(`Registrasi berhasil! Selamat datang, ${name}.`);
-        switchView('customer-dashboard');
+        profileCreated = true;
+
+        showRegistrationOtpPanel("Menyiapkan pengiriman kode SMS. Selesaikan verifikasi keamanan jika diminta.", true);
+        try {
+          await requestRegistrationSms();
+          showToast("Kode OTP dikirim melalui SMS.", "success");
+        } catch (smsError) {
+          console.error("SMS OTP tidak berhasil dikirim:", smsError);
+          showRegistrationOtpPanel("SMS tidak dapat dikirim saat ini. Coba kirim ulang atau gunakan verifikasi email sebagai alternatif.", true);
+          showToast("SMS OTP gagal dikirim. Kamu masih bisa verifikasi melalui email.", "warning");
+        }
       } catch (error) {
+        registrationInProgress = false;
         console.error("Error registrasi:", error);
-        let msg = "Gagal mendaftar. Periksa kembali data Anda.";
-        if (error.code === 'auth/email-already-in-use') msg = "Email sudah terdaftar. Silakan login.";
-        if (error.code === 'auth/weak-password') msg = "Kata sandi minimal 6 karakter.";
+        if (createdUser && !profileCreated) {
+          try { await deleteUser(createdUser); } catch (cleanupError) {
+            console.error("Gagal membersihkan akun pendaftaran yang belum memiliki profil:", cleanupError);
+            try { await signOut(auth); } catch (_) {}
+          }
+        }
+        pendingRegistrationUser = null;
+        pendingRegistrationPhone = "";
+        pendingRegistrationVerificationId = null;
+        clearRegistrationRecaptcha();
+        document.getElementById("register-otp-panel")?.classList.add("hidden");
+        document.getElementById("btn-submit-register")?.classList.remove("hidden");
+        let msg = "Gagal membuat akun. Periksa kembali data dan koneksi.";
+        if (error.code === "auth/email-already-in-use") msg = "Email sudah terdaftar. Silakan login.";
+        if (error.code === "auth/weak-password") msg = "Kata sandi minimal 6 karakter.";
+        if (error.code === "auth/invalid-phone-number") msg = "Nomor HP tidak valid.";
         showToast(msg, "warning");
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Daftar Sekarang';
+        if (!pendingRegistrationUser) {
+          btn.textContent = "Daftar Sekarang";
+          clearRegistrationRecaptcha();
+        } else {
+          btn.textContent = "Pendaftaran menunggu verifikasi";
+        }
       }
     };
 
@@ -2650,8 +2931,21 @@ function subscribePublicProducts() {
 
      
 const cred = await signInWithEmailAndPassword(auth, email, password);
+await reload(cred.user);
+const profileSnap = await getDoc(getUserDocRef(cred.user.uid));
+const profile = profileSnap.exists() ? profileSnap.data() : null;
 const tokenResult = await cred.user.getIdTokenResult(true);
 const isAdmin = tokenResult.claims.admin === true;
+
+if (!isAdmin && profile?.accountVerificationRequired === true
+    && !cred.user.phoneNumber && !cred.user.emailVerified) {
+  try { await sendEmailVerification(cred.user); } catch (verificationError) {
+    console.warn("Resend email verification:", verificationError);
+  }
+  await signOut(auth);
+  showToast("Akun belum terverifikasi. Periksa email untuk tautan verifikasi, lalu login kembali.", "warning");
+  return;
+}
 
 if (isAdmin) {
   closeAuthModal();
@@ -2669,6 +2963,101 @@ if (isAdmin) {
       } finally {
         btn.disabled = false;
         btn.textContent = 'Masuk ke Dashboard Pelanggan';
+      }
+    };
+
+    window.sendPasswordResetFromLogin = async function() {
+      const email = String(document.getElementById("cust-login-email")?.value || "").trim();
+      if (!email) {
+        showToast("Masukkan email akun terlebih dahulu.", "warning");
+        document.getElementById("cust-login-email")?.focus();
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast("Tautan reset password telah dikirim ke email jika alamat terdaftar.", "success");
+      } catch (error) {
+        console.error("Reset password gagal:", error);
+        const message = error.code === "auth/invalid-email"
+          ? "Format email tidak valid."
+          : "Tidak dapat mengirim tautan reset. Periksa email dan coba lagi.";
+        showToast(message, "warning");
+      }
+    };
+
+    window.togglePasswordChangeForm = function(forceState) {
+      const form = document.getElementById("customer-password-change-form");
+      if (!form) return;
+      const shouldOpen = typeof forceState === "boolean" ? forceState : form.classList.contains("hidden");
+      form.classList.toggle("hidden", !shouldOpen);
+      if (shouldOpen) document.getElementById("cust-current-password")?.focus();
+    };
+
+    window.openCustomerSecurity = function() {
+      if (!currentUser || !currentUserProfile || currentUserProfile.role === "admin") {
+        showToast("Menu keamanan akun tersedia untuk pelanggan yang sudah login.", "info");
+        return;
+      }
+      window.showCustomerHome();
+      document.getElementById("customer-security-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.togglePasswordChangeForm(true);
+    };
+
+    function updateCustomerSecurityStatus(user, profile) {
+      const element = document.getElementById("customer-verification-status");
+      if (!element) return;
+      if (profile?.accountVerificationRequired !== true) {
+        element.textContent = "Akun lama tetap dapat digunakan. Verifikasi tambahan berlaku untuk pendaftaran baru.";
+      } else if (user?.phoneNumber) {
+        element.textContent = `Nomor HP ${user.phoneNumber} sudah terverifikasi melalui SMS.`;
+      } else if (user?.emailVerified) {
+        element.textContent = "Email sudah terverifikasi. Nomor WhatsApp belum diverifikasi melalui SMS.";
+      } else {
+        element.textContent = "Akun belum terverifikasi. Verifikasi melalui SMS atau email sebelum melakukan pemesanan.";
+      }
+    }
+
+    window.handleCustomerPasswordChange = async function(event) {
+      event.preventDefault();
+      const user = auth?.currentUser;
+      if (!user || !user.email) {
+        showToast("Silakan login kembali untuk mengubah password.", "warning");
+        return;
+      }
+      const oldPassword = document.getElementById("cust-current-password")?.value || "";
+      const newPassword = document.getElementById("cust-new-password")?.value || "";
+      const confirmPassword = document.getElementById("cust-confirm-password")?.value || "";
+      const btn = document.getElementById("btn-save-customer-password");
+      if (newPassword.length < 6) {
+        showToast("Password baru minimal 6 karakter.", "warning");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast("Konfirmasi password baru tidak sama.", "warning");
+        return;
+      }
+      if (oldPassword === newPassword) {
+        showToast("Password baru harus berbeda dari password lama.", "warning");
+        return;
+      }
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = "Memperbarui..."; }
+        const credential = EmailAuthProvider.credential(user.email, oldPassword);
+        await reauthenticateWithCredential(user, credential);
+        await updatePassword(user, newPassword);
+        document.getElementById("customer-password-change-form")?.reset();
+        window.togglePasswordChangeForm(false);
+        showToast("Password akun berhasil diperbarui.", "success");
+      } catch (error) {
+        console.error("Ganti password gagal:", error);
+        let message = "Password gagal diperbarui. Silakan coba lagi.";
+        if (error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") message = "Password lama tidak benar.";
+        else if (error.code === "auth/weak-password") message = "Password baru minimal 6 karakter.";
+        else if (error.code === "auth/requires-recent-login") message = "Sesi login sudah lama. Logout lalu login kembali sebelum mengganti password.";
+        else if (error.code === "auth/too-many-requests") message = "Terlalu banyak percobaan. Coba lagi nanti.";
+        showToast(message, "warning");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Simpan Password Baru"; }
       }
     };
 
@@ -2741,11 +3130,13 @@ if (!isAdmin) {
       const navDashText = document.getElementById('nav-dashboard-text');
       const globalMenuTrigger = document.getElementById('global-menu-trigger');
       const globalMenuOrders = document.getElementById('global-menu-orders');
+      const globalMenuSecurity = document.getElementById('global-menu-security');
 
       if (profile) {
         globalMenuTrigger?.classList.remove('hidden');
         globalMenuTrigger?.classList.add('flex');
         if (globalMenuOrders) globalMenuOrders.classList.toggle('hidden', profile.role === 'admin');
+        if (globalMenuSecurity) globalMenuSecurity.classList.toggle('hidden', profile.role === 'admin');
         authBtnText.textContent = 'Logout';
         authBtnIcon.className = 'fa-solid fa-right-from-bracket';
         
@@ -2765,6 +3156,7 @@ if (!isAdmin) {
       } else {
         globalMenuTrigger?.classList.add('hidden');
         globalMenuTrigger?.classList.remove('flex');
+        if (globalMenuSecurity) globalMenuSecurity.classList.add('hidden');
         window.closeCustomerMenu();
         authBtnText.textContent = 'Login';
         authBtnIcon.className = 'fa-regular fa-user';
@@ -2893,35 +3285,18 @@ window.submitCartOrdersToFirestore = async function() {
     return;
   }
 
-  const unavailableItem = cart.find(item => {
-    const latestProduct = products.find(p => String(p.id) === String(item.product.id));
-    return latestProduct && latestProduct.isActive === false;
-  });
-  if (unavailableItem) {
-    showToast(`Produk "${unavailableItem.product.name}" sudah dinonaktifkan. Hapus dari keranjang untuk melanjutkan.`, "warning");
-    return;
-  }
-
   if (!isFirebaseReady) {
     showToast("Koneksi Firebase belum siap.", "warning");
     return;
   }
-
   if (!currentUser || currentUser.isAnonymous) {
     window.toggleCart();
     window.openAuthModal();
     showToast("Silakan login terlebih dahulu.", "info");
     return;
   }
-
   if (currentUserProfile?.role === "admin") {
     showToast("Gunakan akun pelanggan untuk mencoba pembayaran saldo.", "warning");
-    return;
-  }
-
-  const totalCheckout = cart.reduce((sum, item) => sum + Math.round(Number(item.product.price || 0)), 0);
-  if (!Number.isSafeInteger(totalCheckout) || totalCheckout <= 0) {
-    showToast("Total pesanan tidak valid. Periksa kembali layanan di keranjang.", "warning");
     return;
   }
 
@@ -2932,14 +3307,55 @@ window.submitCartOrdersToFirestore = async function() {
 
   try {
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa saldo...';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa produk...';
 
-    // Ambil saldo paling baru dari Firestore sebelum memulai checkout.
+    await reload(currentUser);
+    await currentUser.getIdToken(true);
+    if (currentUserProfile?.accountVerificationRequired === true
+        && !currentUser.phoneNumber && !currentUser.emailVerified) {
+      throw new Error("Akun belum terverifikasi. Verifikasi nomor melalui SMS atau email terlebih dahulu.");
+    }
+
+    // Harga keranjang adalah total untuk kuantitas tertentu. Hitung ulang dari
+    // dokumen produk terkini agar field pesanan persis sesuai Firestore Rules.
+    const preparedItems = [];
+    for (const item of originalCart) {
+      const productRef = doc(getProductsCol(), String(item.product.id));
+      const productSnap = await getDoc(productRef);
+      if (!productSnap.exists()) throw new Error(`Produk "${item.product.name}" tidak ditemukan lagi di katalog.`);
+      const product = { id: productSnap.id, ...productSnap.data() };
+      if (product.isActive === false) throw new Error(`Produk "${product.name}" sedang tidak aktif.`);
+
+      const quantity = Number(item.quantity);
+      const baseQuantity = Number(product.baseQuantity || 1000);
+      const basePrice = Number(product.price);
+      const min = Math.max(1, Number(product.supplierMin || 1));
+      const max = Number(product.supplierMax || 0);
+      if (!Number.isSafeInteger(quantity) || quantity < min || (max > 0 && quantity > max)) {
+        throw new Error(`Jumlah "${product.name}" harus ${min.toLocaleString("id-ID")} sampai ${max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan"} unit.`);
+      }
+      if (!Number.isSafeInteger(baseQuantity) || baseQuantity <= 0 || !Number.isFinite(basePrice) || basePrice <= 0) {
+        throw new Error(`Data harga atau base quantity produk "${product.name}" tidak valid.`);
+      }
+      if (typeof product.service !== "string" || !product.service.trim()) {
+        throw new Error(`Produk "${product.name}" belum memiliki field service yang valid. Admin perlu memeriksa produk ini.`);
+      }
+      const amount = Math.round(quantity * basePrice / baseQuantity);
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        throw new Error(`Harga pesanan "${product.name}" tidak valid.`);
+      }
+      preparedItems.push({ item, product, productRef, quantity, baseQuantity, amount });
+    }
+
+    const totalCheckout = preparedItems.reduce((sum, entry) => sum + entry.amount, 0);
+    if (!Number.isSafeInteger(totalCheckout) || totalCheckout <= 0) {
+      throw new Error("Total pesanan tidak valid. Periksa kembali layanan di keranjang.");
+    }
+
     const customerRef = getUserDocRef(currentUser.uid);
     const balanceSnap = await getDoc(customerRef);
     if (!balanceSnap.exists()) throw new Error("Profil pelanggan tidak ditemukan.");
     const currentBalance = Number(balanceSnap.data().balance || 0);
-
     if (currentBalance < totalCheckout) {
       const shortage = totalCheckout - currentBalance;
       throw new Error(`Saldo tidak cukup. Kurang ${formatRupiah(shortage)}. Silakan deposit terlebih dahulu.`);
@@ -2947,29 +3363,46 @@ window.submitCartOrdersToFirestore = async function() {
 
     const checkoutId = "wallet-checkout-" + Date.now();
 
-    // Setiap pesanan dan pemotongan saldo diproses dalam satu transaksi Firestore.
-    // Ini mencegah saldo minus dan mencegah satu transaksi dipotong dua kali.
-    for (let index = 0; index < originalCart.length; index++) {
-      const item = originalCart[index];
-      const amount = Math.round(Number(item.product.price || 0));
-      if (!Number.isSafeInteger(amount) || amount <= 0) {
-        checkoutError = new Error(`Harga layanan "${item.product.name}" tidak valid.`);
-        break;
-      }
+    // Tiap item diproses dalam transaksi atomik sendiri. Item yang telah berhasil
+    // dikeluarkan dari keranjang; item gagal tetap ada dan tidak didebit ulang.
+    for (let index = 0; index < preparedItems.length; index++) {
+      const entry = preparedItems[index];
+      const { item, product, productRef, quantity, baseQuantity, amount } = entry;
 
-      // ID dipertahankan selama item masih ada di keranjang, agar aman saat dicoba ulang.
       if (!item.walletOrderId) item.walletOrderId = doc(getOrdersCol()).id;
       const orderId = item.walletOrderId;
       const orderRef = doc(getOrdersCol(), orderId);
       const ledgerRef = doc(getWalletTransactionsCol(), orderId);
       const now = new Date().toISOString();
 
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses ${index + 1}/${originalCart.length}...`;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses ${index + 1}/${preparedItems.length}...`;
 
       try {
         await runTransaction(db, async (tx) => {
           const freshCustomerSnap = await tx.get(customerRef);
+          const freshProductSnap = await tx.get(productRef);
           if (!freshCustomerSnap.exists()) throw new Error("Profil pelanggan tidak ditemukan.");
+          if (!freshProductSnap.exists()) throw new Error(`Produk "${product.name}" sudah dihapus.`);
+          const latestProduct = freshProductSnap.data();
+          if (latestProduct.isActive === false) throw new Error(`Produk "${product.name}" sudah dinonaktifkan.`);
+
+          const latestService = String(latestProduct.service || "");
+          if (!latestService || latestService !== String(product.service || "")) {
+            throw new Error(`Data layanan "${product.name}" berubah. Muat ulang katalog sebelum checkout.`);
+          }
+          const latestBaseQuantity = Number(latestProduct.baseQuantity || 1000);
+          const latestBasePrice = Number(latestProduct.price);
+          const latestAmount = Math.round(quantity * latestBasePrice / latestBaseQuantity);
+          const latestMin = Math.max(1, Number(latestProduct.supplierMin || 1));
+          const latestMax = Number(latestProduct.supplierMax || 0);
+          if (latestBaseQuantity !== baseQuantity || latestAmount !== amount) {
+            throw new Error(`Harga atau satuan "${product.name}" berubah. Buka ulang keranjang sebelum checkout.`);
+          }
+          if (quantity < latestMin || (latestMax > 0 && quantity > latestMax)) {
+            throw new Error(`Jumlah "${product.name}" sudah tidak sesuai batas supplier terbaru.`);
+          }
+
+          const canonicalProduct = { id: product.id, ...latestProduct };
           const profile = freshCustomerSnap.data();
           const balanceBefore = Number(profile.balance || 0);
           if (balanceBefore < amount) {
@@ -2990,27 +3423,28 @@ window.submitCartOrdersToFirestore = async function() {
             customerName: currentUserProfile?.name || currentUser.email || "Pelanggan",
             customerEmail: currentUser.email || "",
             customerWhatsapp: currentUserProfile?.whatsapp || "-",
-            productId: item.product.id,
-            productName: item.product.name,
-            platform: item.product.platform,
-            // Firestore Rules mencocokkan field service dengan products/{id}.service.
-            // Simpan nilai mentah yang sama; kategori tampilan (mis. 'Views Luar') disimpan terpisah.
-            service: String(item.product.service || getProductServiceType(item.product)),
-            serviceCategory: getProductCategoryLabel(item.product),
-            quantity: item.quantity,
-            baseQuantity: item.product.baseQuantity || 1,
+            customerWhatsappVerified: currentUserProfile?.accountVerificationRequired === true
+              ? Boolean(currentUser.phoneNumber && currentUser.phoneNumber === currentUserProfile?.whatsapp)
+              : null,
+            productId: product.id,
+            productName: String(canonicalProduct.name || ""),
+            platform: String(canonicalProduct.platform || ""),
+            service: latestService,
+            serviceCategory: getProductCategoryLabel(canonicalProduct),
+            quantity,
+            baseQuantity,
             price: amount,
-            supplierSource: item.product.supplierSource || null,
-            supplierServiceId: item.product.supplierServiceId || null,
-            supplierType: item.product.supplierType || null,
-            supplierRate: item.product.supplierRate || null,
-            supplierMin: item.product.supplierMin || null,
-            supplierMax: item.product.supplierMax || null,
+            supplierSource: canonicalProduct.supplierSource || null,
+            supplierServiceId: canonicalProduct.supplierServiceId || null,
+            supplierType: canonicalProduct.supplierType || null,
+            supplierRate: canonicalProduct.supplierRate || null,
+            supplierMin: canonicalProduct.supplierMin || null,
+            supplierMax: canonicalProduct.supplierMax || null,
             target: item.target,
             paymentMethod: "Saldo",
             paymentStatus: "Diterima",
             walletTransactionId: orderId,
-            supplierAutoDispatch: Boolean(item.product.supplierServiceId),
+            supplierAutoDispatch: Boolean(canonicalProduct.supplierServiceId),
             status: "Pending",
             createdAt: now
           });
@@ -3023,7 +3457,7 @@ window.submitCartOrdersToFirestore = async function() {
             balanceAfter,
             orderId,
             referenceId: orderId,
-            description: `Pembayaran ${item.product.name}`,
+            description: `Pembayaran ${canonicalProduct.name}`,
             createdAt: now
           });
         });
@@ -3044,7 +3478,7 @@ window.submitCartOrdersToFirestore = async function() {
       showToast(`${completedCartIds.length} pesanan berhasil dibuat. Saldo otomatis dipotong.`, "success");
       switchView("customer-dashboard");
     } else if (completedCartIds.length) {
-      showToast(`${completedCartIds.length} pesanan berhasil. Sisa keranjang belum diproses: ${checkoutError?.message || "silakan coba lagi."}`, "warning");
+      showToast(`${completedCartIds.length} pesanan berhasil. Item lain tetap di keranjang: ${checkoutError?.message || "silakan periksa data produk."}`, "warning");
     } else if (checkoutError) {
       throw checkoutError;
     }
@@ -3613,6 +4047,11 @@ window.sendOrderWhatsApp = function(orderId) {
 
   if (!order) {
     showToast("Pesanan tidak ditemukan.", "warning");
+    return;
+  }
+
+  if (order.customerWhatsappVerified === false) {
+    showToast("Nomor WhatsApp pelanggan belum diverifikasi melalui SMS. Gunakan email atau minta pelanggan memverifikasi nomornya.", "warning");
     return;
   }
 
