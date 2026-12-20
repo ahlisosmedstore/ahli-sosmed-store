@@ -1,4 +1,5 @@
 import admin from "firebase-admin";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 function getDb() {
   if (!getApps().length) {
@@ -36,7 +37,7 @@ function getDb() {
                                                                       try {
                                                                               const supplied = Buffer.from(part.slice(3), "hex");
                                                                                       return supplied.length === expected.length &&
-                                                                                                crypto.timingSafeEqual(supplied, expected);
+                                                                                                timingSafeEqual(supplied, expected);
                                                                                                       } catch {
                                                                                                               return false;
                                                                                                                     }
