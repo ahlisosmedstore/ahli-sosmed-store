@@ -1,18 +1,25 @@
-import admin from "firebase-admin";
 import { randomUUID } from "node:crypto";
-function getFirebase() {
-  if (!admin.apps.length) {
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw) throw new Error("Firebase service account belum disetel.");
+import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
 
-        const serviceAccount = JSON.parse(raw);
-          admin.initializeApp({
-                                   
-            credential: admin.credential.cert(serviceAccount)
-                  });
-                    }
-                return admin.firestore();
-                     }
+function getFirebase() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+
+  if (!raw) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT belum disetel.");
+  }
+
+  const serviceAccount = JSON.parse(raw);
+
+  const app = getApps().length
+    ? getApps()[0]
+    : initializeApp({
+        credential: cert(serviceAccount)
+      });
+
+  return getFirestore(app);
+}
 
                    export const handler = async (event) => {
                     const headers = {
@@ -35,7 +42,7 @@ function getFirebase() {
                                                                               if (!token) return reply(401, { error: "Silakan login dahulu." });
 
                                                                                   const db = getFirebase();
-                                                                                      const decoded = await admin.auth().verifyIdToken(token);
+                                                                                      const decoded = await getAuth().verifyIdToken(token);
                                                                                           const uid = decoded.uid;
 
                                                                                               const body = JSON.parse(event.body || "{}");
