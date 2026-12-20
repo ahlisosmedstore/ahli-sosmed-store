@@ -3048,38 +3048,53 @@ window.submitCartOrdersToFirestore = async function() {
       const modal = document.getElementById('deposit-modal');
       modal.classList.add('hidden'); modal.classList.remove('flex');
     };
-    window.submitDepositRequest = async function() {
-      if (!isFirebaseReady || !supabase || !currentUser || currentUser.isAnonymous) return showToast('Silakan login terlebih dahulu.', 'warning');
-      const amount = Number(document.getElementById('deposit-amount').value);
-      const file = document.getElementById('deposit-proof-input').files?.[0];
-      if (!Number.isInteger(amount) || amount < 10000) return showToast('Minimal deposit Rp10.000.', 'warning');
-      if (!file || !file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return showToast('Pilih bukti pembayaran berupa gambar maksimal 5 MB.', 'warning');
-      const btn = document.getElementById('submit-deposit-btn');
-      btn.disabled = true; btn.textContent = 'Mengirim...';
-      const requestId = 'dep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-      try {
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-        const filePath = `${currentUser.uid}/${requestId}.${ext}`;
-        const { data, error } = await supabase.storage.from('payment-proofs').upload(filePath, file, { contentType: file.type, upsert: false });
-        if (error) throw error;
-        await setDoc(doc(getDepositsCol(), requestId), {
-          customerUid: currentUser.uid,
-          customerName: currentUserProfile?.name || currentUser.email || 'Pelanggan',
-          customerEmail: currentUser.email || '',
-          amount,
-          proofPath: data.path,
-          status: 'Menunggu Verifikasi',
-          createdAt: new Date().toISOString()
-        });
-        document.getElementById('deposit-amount').value = '';
-        document.getElementById('deposit-proof-input').value = '';
-        closeDepositModal();
-        showToast('Pengajuan deposit terkirim. Saldo menunggu verifikasi admin.', 'info');
-      } catch (error) {
-        console.error('Pengajuan deposit gagal:', error);
-        showToast('Gagal mengirim deposit: ' + error.message, 'warning');
-      } finally { btn.disabled = false; btn.textContent = 'Kirim Pengajuan'; }
-    };
+    
+window.submitDepositRequest = async function() {
+  if (!isFirebaseReady || !auth.currentUser || auth.currentUser.isAnonymous) {
+    return showToast("Silakan login terlebih dahulu.", "warning");
+  }
+
+  const amount = Number(document.getElementById("deposit-amount").value);
+
+  if (!Number.isSafeInteger(amount) || amount < 10000 || amount > 1000000) {
+    return showToast("Minimal deposit Rp10.000 dan maksimal Rp1.000.000.", "warning");
+  }
+
+  const btn = document.getElementById("submit-deposit-btn");
+  btn.disabled = true;
+  btn.textContent = "Membuat pembayaran...";
+
+  try {
+    const token = await auth.currentUser.getIdToken();
+
+    const response = await fetch("/.netlify/functions/fintar-create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ amount })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.checkout_url) {
+      throw new Error(result.error || "Gagal membuat pembayaran.");
+    }
+
+    showToast("Pembayaran berhasil dibuat. Mengalihkan ke Fintar...", "success");
+
+    window.location.href = result.checkout_url;
+
+  } catch (error) {
+    console.error("Deposit Fintar:", error);
+    showToast(error.message || "Gagal membuat pembayaran.", "warning");
+
+    btn.disabled = false;
+    btn.textContent = "Kirim Pengajuan";
+  }
+};
+
     function renderCustomerDeposits() {
       const balanceEl = document.getElementById('cust-wallet-balance');
       if (balanceEl) balanceEl.textContent = formatRupiah(Number(currentUserProfile?.balance || 0));
