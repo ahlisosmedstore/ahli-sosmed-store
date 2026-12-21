@@ -797,11 +797,19 @@
             </div>
 
             <div>
-              <label for="catalog-order-quantity" class="mb-2 block text-xs font-bold text-slate-200">
+              <label id="catalog-quantity-label" for="catalog-order-quantity" class="mb-2 block text-xs font-bold text-slate-200">
                 <i class="fa-solid fa-hashtag mr-1 text-blue-300"></i> Jumlah Pesanan
               </label>
               <input type="number" id="catalog-order-quantity" required min="1" step="1" inputmode="numeric" oninput="updateCatalogOrderPrice()" placeholder="Masukkan jumlah pesanan" class="catalog-input w-full" />
               <p id="catalog-quantity-help" class="mt-2 text-[11px] text-slate-500">Masukkan jumlah sesuai batas layanan.</p>
+            </div>
+
+            <div id="catalog-custom-comments-wrap" class="hidden">
+              <label for="catalog-order-comments" class="mb-2 block text-xs font-bold text-slate-200">
+                <i class="fa-solid fa-comments mr-1 text-blue-300"></i> Daftar Komentar <span class="text-red-400">*</span>
+              </label>
+              <textarea id="catalog-order-comments" rows="6" autocomplete="off" oninput="updateCustomCommentCount()" placeholder="Tulis satu komentar di setiap baris..." class="catalog-input w-full resize-y"></textarea>
+              <p id="catalog-comments-help" class="mt-2 text-[11px] leading-relaxed text-slate-500">Satu baris dihitung sebagai satu komentar. Baris kosong akan diabaikan.</p>
             </div>
 
             <div class="rounded-2xl border border-blue-400/25 bg-gradient-to-r from-blue-950/90 to-[#101d36] p-4">
@@ -1251,10 +1259,10 @@
       <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">Kebijakan Pengembalian Dana (Refund)</h1>
       <p class="mt-3 text-sm leading-relaxed text-slate-400">Kami akan membantu memeriksa setiap laporan transaksi berdasarkan status pembayaran dan pesanan.</p>
       <div class="mt-7 space-y-6 text-sm leading-relaxed text-slate-300">
-        <div><h2 class="font-bold text-white">1. Pesanan gagal atau tidak dapat diproses</h2><p class="mt-2">Jika pesanan dinyatakan gagal atau dibatalkan oleh sistem/penyedia dan dana telah terpotong, admin akan memeriksa transaksi dan menginformasikan penyelesaian berupa pengembalian ke saldo toko atau metode lain yang disepakati sesuai kondisi transaksi.</p></div>
-        <div><h2 class="font-bold text-white">2. Pesanan sedang diproses</h2><p class="mt-2">Pesanan yang masih berstatus pending atau processing perlu menunggu pemeriksaan status terlebih dahulu. Pengajuan refund tidak otomatis disetujui selama layanan masih berjalan.</p></div>
-        <div><h2 class="font-bold text-white">3. Kesalahan data target</h2><p class="mt-2">Pesanan yang sudah diproses ke target yang dimasukkan pelanggan dapat tidak memenuhi syarat refund. Karena itu, periksa kembali tautan, username, dan jumlah sebelum melakukan pemesanan.</p></div>
-        <div><h2 class="font-bold text-white">4. Cara mengajukan</h2><p class="mt-2">Hubungi WhatsApp admin dan sertakan ID pesanan, waktu transaksi, nominal, serta penjelasan kendala. Jangan mengirimkan kata sandi atau OTP. Admin akan memeriksa catatan transaksi dan memberi kabar tindak lanjut.</p></div>
+        <div><h2 class="font-bold text-white">1. Gangguan supplier atau sistem</h2><p class="mt-2">Jika supplier secara jelas menolak pesanan karena saldo IndoSMM tidak mencukupi atau terjadi gangguan sistem yang terkonfirmasi sebelum pesanan diterima supplier, saldo pembelian akan dikembalikan otomatis ke dompet AHLI SOSMED STORE. Riwayat refund dan nominalnya akan tercatat pada pesanan.</p></div>
+        <div><h2 class="font-bold text-white">2. Pesanan yang masih perlu diperiksa</h2><p class="mt-2">Jika respons supplier tidak jelas atau sistem belum dapat memastikan apakah pesanan sudah diterima, status akan menjadi Perlu Pemeriksaan. Saldo tidak langsung dikembalikan sampai admin memastikan pesanan tidak masuk ke supplier.</p></div>
+        <div><h2 class="font-bold text-white">3. Kesalahan dari pelanggan</h2><p class="mt-2">Kesalahan target/link/username, akun privat, atau jumlah yang sejak checkout memang tidak sesuai ketentuan layanan tidak memenuhi syarat refund. Namun, jika ketentuan layanan supplier berubah setelah checkout dan pesanan ditolak, hal tersebut akan diperiksa sebagai kendala supplier.</p></div>
+        <div><h2 class="font-bold text-white">4. Pemeriksaan manual</h2><p class="mt-2">Jika status pesanan menjadi Perlu Pemeriksaan, hubungi admin dan sertakan ID pesanan. Admin akan memeriksa riwayat supplier sebelum memutuskan pengiriman ulang atau refund. Jangan pernah mengirim kata sandi atau OTP.</p></div>
         <div><h2 class="font-bold text-white">5. Deposit/top up</h2><p class="mt-2">Deposit yang belum disetujui tidak dianggap sebagai saldo masuk. Jika pembayaran sudah dilakukan tetapi saldo belum bertambah, kirim bukti pembayaran kepada admin untuk verifikasi.</p></div>
       </div>
       <p class="mt-7 rounded-xl border border-amber-400/20 bg-amber-500/5 p-4 text-xs leading-relaxed text-amber-100">Catatan: Ketentuan refund harus dibaca bersama status transaksi dan ketentuan hukum yang berlaku. Hubungi admin jika membutuhkan pemeriksaan khusus.</p>
@@ -1268,7 +1276,7 @@
         <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Kapan pesanan mulai diproses?</summary><p class="mt-3 leading-relaxed text-slate-300">Pesanan diproses setelah pembayaran atau saldo terkonfirmasi. Waktu mulai bergantung pada layanan dan antrean penyedia.</p></details>
         <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Bagaimana cara mengecek status pesanan?</summary><p class="mt-3 leading-relaxed text-slate-300">Login ke akun toko, lalu buka menu Riwayat Pesanan atau Monitoring Layanan jika fitur tersebut tersedia.</p></details>
         <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Bagaimana jika saldo belum masuk?</summary><p class="mt-3 leading-relaxed text-slate-300">Periksa status transaksi dan ID deposit Anda. Jika pembayaran sudah berhasil tetapi saldo belum bertambah, hubungi admin dengan menyertakan ID transaksi dan nominal pembayaran.</p></details>
-        <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Bagaimana jika pesanan gagal?</summary><p class="mt-3 leading-relaxed text-slate-300">Hubungi admin dan kirim ID pesanan. Pengajuan akan diperiksa berdasarkan status pesanan dan kebijakan refund.</p></details>
+        <details class="rounded-xl border border-white/10 bg-white/[.025] p-4"><summary class="cursor-pointer font-bold text-white">Bagaimana jika pesanan gagal?</summary><p class="mt-3 leading-relaxed text-slate-300">Jika supplier menolak karena saldo IndoSMM tidak cukup dan penolakan itu terkonfirmasi, saldo akan dikembalikan otomatis. Kesalahan target atau akun privat tidak dapat di-refund. Jika status Perlu Pemeriksaan, admin akan mengecek riwayat supplier terlebih dahulu.</p></details>
       </div>
     </section>
     <section id="info-contact" class="info-content hidden rounded-3xl border border-blue-400/15 bg-[#0b1428]/90 p-5 sm:p-8">
@@ -1498,10 +1506,21 @@
             <p class="text-sm font-bold text-white">Verifikasi Email Diperlukan</p>
             <p id="register-email-message" class="mt-1 text-xs leading-relaxed text-slate-300">Tautan verifikasi akan dikirim ke email Anda.</p>
           </div>
+          <div class="rounded-lg border border-blue-400/15 bg-slate-950/40 p-3 text-xs leading-relaxed text-slate-300">
+            <p class="font-bold text-blue-200">Cara menemukan email verifikasi di Gmail</p>
+            <ol class="mt-2 list-decimal pl-4 space-y-1.5">
+              <li>Buka aplikasi Gmail dengan alamat email yang dipakai saat daftar.</li>
+              <li>Periksa folder <b>Inbox/Kotak Masuk</b>. Jika belum ada, tekan menu <b>☰</b> lalu pilih <b>Spam</b>.</li>
+              <li>Cari email verifikasi dari Firebase atau AHLI SOSMED STORE. Periksa juga tab <b>Promosi</b> dan folder <b>Semua Email</b>.</li>
+              <li>Buka email tersebut, lalu tekan tombol atau tautan <b>Verify Email / Verifikasi Email</b>.</li>
+              <li>Kembali ke website AHLI SOSMED STORE, lalu masuk menggunakan email dan kata sandi yang tadi didaftarkan.</li>
+            </ol>
+            <p class="mt-2 text-amber-200">Catatan: sistem saat ini mengirim tautan verifikasi email, bukan kode angka 6 digit. Jangan berikan tautan, kata sandi, atau kode keamanan kepada siapa pun.</p>
+          </div>
           <button type="button" id="btn-register-resend-email" onclick="window.resendRegistrationVerificationEmail()" class="w-full py-2.5 rounded-xl border border-blue-400/25 bg-blue-500/10 text-blue-200 text-xs font-bold">Kirim ulang tautan verifikasi</button>
           <button type="button" onclick="window.continueToCustomerLogin()" class="w-full py-2.5 rounded-xl bg-royal-600 hover:bg-royal-500 text-white text-xs font-bold">Saya sudah verifikasi, lanjut login</button>
         </div>
-        <p class="text-[10px] text-slate-500 text-center">Akun hanya dapat digunakan setelah email diverifikasi. Periksa Inbox, Spam, atau Promotions. Nomor WhatsApp hanya untuk kontak dan tidak diverifikasi.</p>
+        <p class="text-[10px] text-slate-500 text-center">Akun hanya dapat digunakan setelah email diverifikasi. Jika email belum terlihat, buka Gmail → menu ☰ → Spam, lalu periksa juga Promosi dan Semua Email. Email berisi tautan verifikasi, bukan OTP angka. Nomor WhatsApp hanya untuk kontak dan tidak diverifikasi.</p>
       </form>
 
       <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
@@ -1864,7 +1883,11 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.error) {
-        throw new Error(result.error || `Permintaan supplier gagal (HTTP ${response.status}).`);
+        const backendError = new Error(result.error || `Permintaan supplier gagal (HTTP ${response.status}).`);
+        backendError.code = String(result.code || "");
+        backendError.refundEligible = result.refundEligible === true;
+        backendError.reviewRequired = result.reviewRequired === true;
+        throw backendError;
       }
       return result;
     }
@@ -1902,6 +1925,27 @@
       if (/repost|retweet/.test(s)) return "Repost";
       if (/save|bookmark/.test(s)) return "Save";
       return "Lainnya";
+    }
+
+    function normalizeSupplierServiceType(value) {
+      return String(value || "Default").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+    }
+
+    function isCustomCommentsServiceType(value) {
+      return normalizeSupplierServiceType(value) === "custom comments";
+    }
+
+    function isSupportedSupplierServiceType(value) {
+      return ["default", "custom comments"].includes(normalizeSupplierServiceType(value));
+    }
+
+    function isCustomCommentsProduct(product) {
+      return Boolean(product && (product.supplierSource === "indosmm" || product.supplierServiceId) && isCustomCommentsServiceType(product.supplierType));
+    }
+
+    function getCustomCommentLines(value) {
+      if (Array.isArray(value)) return value.map(line => String(line ?? "").trim()).filter(Boolean);
+      return String(value || "").replace(/\r\n?/g, "\n").split("\n").map(line => line.trim()).filter(Boolean);
     }
 
     // Kategori katalog otomatis: jenis layanan + target akun (Indonesia/Luar).
@@ -1973,9 +2017,9 @@
         const rate = Number(service.rate);
         const min = Number(service.min || 1);
         const max = Number(service.max || 0);
-        const isDefault = type.trim().toLowerCase() === "default";
+        const isSupportedType = isSupportedSupplierServiceType(type);
         const alreadyAdded = products.some(product => String(product.supplierServiceId || "") === id);
-        const addable = isDefault && /^\d+$/.test(id) && Number.isFinite(rate) && rate > 0 && !alreadyAdded;
+        const addable = isSupportedType && /^\d+$/.test(id) && Number.isFinite(rate) && rate > 0 && !alreadyAdded;
         const sellingPrice = Math.round(rate * 1.5);
         const button = alreadyAdded
           ? '<span class="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-bold">Sudah di toko</span>'
@@ -2054,8 +2098,9 @@
         const wasUnavailable = data.supplierAvailable === false;
         // Produk yang pernah dinonaktifkan manual tetap nonaktif setelah sinkronisasi.
         // Untuk data lama, isActive=false tanpa penanda supplier unavailable dianggap pilihan admin.
+        const wasUnsupportedType = data.supplierSyncStatus === "unsupported_type";
         const adminDisabled = data.adminDisabled === true || (
-          data.adminDisabled === undefined && data.isActive === false && !wasUnavailable
+          data.adminDisabled === undefined && data.isActive === false && !wasUnavailable && !wasUnsupportedType
         );
         let patch = {};
 
@@ -2078,7 +2123,8 @@
           const min = Math.max(1, Number(service.min ?? 1));
           const max = Number(service.max ?? 0);
           const type = String(service.type || "Default").trim();
-          const supportedType = type.toLowerCase() === "default";
+          const supportedType = isSupportedSupplierServiceType(type);
+          const customCommentsType = isCustomCommentsServiceType(type);
 
           if (!Number.isFinite(rate) || rate <= 0 || !Number.isInteger(min) || min < 1 ||
               !Number.isFinite(max) || (max > 0 && (!Number.isInteger(max) || max < min))) {
@@ -2089,19 +2135,24 @@
 
           const name = String(service.name || data.name || `Layanan IndoSMM ${serviceId}`).trim();
           const platform = inferSupplierPlatform(`${service.category || ""} ${name}`);
-          const category = inferSupplierService(name);
+          const category = customCommentsType ? "Komentar" : inferSupplierService(name);
+          const targetRegion = inferTargetRegion(`${name} ${service.category || ""}`);
           const markupNumber = Number(data.profitMarkup);
           const markup = Number.isFinite(markupNumber) && markupNumber >= 0 && markupNumber <= 500
             ? markupNumber : 50;
           const sellingPrice = Math.round(rate * (1 + markup / 100));
           const maxText = max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan";
-          const description = `Batas pemesanan: ${min.toLocaleString("id-ID")}–${maxText} unit. Refill ${service.refill ? "tersedia" : "tidak tersedia"} • Cancel ${service.cancel ? "tersedia" : "tidak tersedia"}.`;
+          const unitLabel = customCommentsType ? "komentar" : "unit";
+          const description = `Batas pemesanan: ${min.toLocaleString("id-ID")}–${maxText} ${unitLabel}. Refill ${service.refill ? "tersedia" : "tidak tersedia"} • Cancel ${service.cancel ? "tersedia" : "tidak tersedia"}.`;
           const nextActive = supportedType && !adminDisabled;
 
           patch = {
             name,
             platform,
             service: category,
+            serviceType: category,
+            targetRegion,
+            serviceCategory: buildProductCategory(category, targetRegion),
             description,
             baseQuantity: 1000,
             price: sellingPrice,
@@ -2247,7 +2298,8 @@
       if (currentUserProfile?.role !== "admin" || !isFirebaseReady) return showToast("Akses admin diperlukan.", "warning");
       const service = indosmmServices.find(item => String(item.service ?? item.id) === String(serviceId));
       if (!service) return showToast("Layanan supplier tidak ditemukan. Sinkronkan ulang katalog.", "warning");
-      if (String(service.type || "Default").trim().toLowerCase() !== "default") return showToast("Tipe layanan ini membutuhkan format API khusus yang belum tersedia.", "warning");
+      const supplierType = String(service.type || "Default").trim();
+      if (!isSupportedSupplierServiceType(supplierType)) return showToast("Tipe layanan ini belum didukung. Saat ini toko mendukung Default dan Custom Comments.", "warning");
       if (products.some(product => String(product.supplierServiceId || "") === String(serviceId))) return showToast("Layanan ini sudah ada di katalog toko.", "info");
       const rate = Number(service.rate);
       const min = Math.max(1, Number(service.min || 1));
@@ -2257,7 +2309,7 @@
       }
       const name = String(service.name || `Layanan IndoSMM ${serviceId}`).trim();
       const platform = inferSupplierPlatform(`${service.category || ""} ${name}`);
-      const category = inferSupplierService(name);
+      const category = isCustomCommentsServiceType(supplierType) ? "Komentar" : inferSupplierService(name);
       const targetRegion = inferTargetRegion(`${name} ${service.category || ""}`);
       const payload = {
         platform,
@@ -2266,14 +2318,14 @@
         targetRegion,
         serviceCategory: buildProductCategory(category, targetRegion),
         name,
-        description: `Batas pemesanan: ${min.toLocaleString("id-ID")}–${max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan"} unit.`,
+        description: `Batas pemesanan: ${min.toLocaleString("id-ID")}–${max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan"} ${isCustomCommentsServiceType(supplierType) ? "komentar" : "unit"}.`,
         baseQuantity: 1000,
         price: Math.round(rate * 1.5),
         badge: "",
         isActive: true,
         supplierSource: "indosmm",
         supplierServiceId: String(serviceId),
-        supplierType: String(service.type || "Default"),
+        supplierType,
         supplierRate: rate,
         supplierMin: min,
         supplierMax: max || null,
@@ -2291,6 +2343,120 @@
       }
     };
 
+    function classifyIndosmmDispatchError(error) {
+      const code = String(error?.code || "").toUpperCase();
+      const message = String(error?.message || error || "").toLowerCase();
+
+      if (error?.refundEligible === true || [
+        "SUPPLIER_INSUFFICIENT_BALANCE",
+        "SUPPLIER_SERVICE_UNAVAILABLE",
+        "SYSTEM_CONFIGURATION_ERROR",
+        "SUPPLIER_CATALOG_UNAVAILABLE",
+        "SUPPLIER_CATALOG_ERROR",
+        "SUPPLIER_SERVICE_CONSTRAINT_CHANGED",
+        "SUPPLIER_SERVICE_TYPE_CHANGED",
+        "CUSTOMER_COMMENTS_INVALID"
+      ].includes(code)) {
+        const reason = code === "SUPPLIER_INSUFFICIENT_BALANCE"
+          ? "Saldo supplier IndoSMM tidak mencukupi."
+          : code === "CUSTOMER_COMMENTS_INVALID"
+            ? "Daftar komentar tidak sesuai format; pesanan belum dikirim ke supplier."
+            : code === "SUPPLIER_SERVICE_TYPE_CHANGED"
+              ? "Tipe layanan supplier berubah; pesanan belum dikirim ke supplier."
+              : "Gangguan sistem atau konfigurasi supplier; pesanan belum diterima supplier.";
+        return { action: "refund", reason };
+      }
+
+      if (code === "CUSTOMER_TARGET_INVALID" || code === "CUSTOMER_QUANTITY_INVALID") {
+        return { action: "non_refundable", reason: "Data target atau jumlah pesanan yang dimasukkan pelanggan tidak valid." };
+      }
+
+      if (error?.reviewRequired === true || code.includes("UNCERTAIN") || code.includes("REVIEW")) {
+        return { action: "review", reason: "Respons supplier belum memastikan apakah pesanan sudah diterima." };
+      }
+
+      // Unknown failures are never refunded automatically. The admin must first
+      // inspect IndoSMM order history to avoid refunding an order already accepted.
+      return { action: "review", reason: "Penyebab kegagalan belum dapat dipastikan; perlu pemeriksaan admin." };
+    }
+
+    async function refundWalletOrderOnce(orderRef, reason, supplierError, options = {}) {
+      const orderId = orderRef.id;
+      const refundType = options.type || "automatic";
+      const requireManualReview = options.requireManualReview === true;
+      const refundTransactionId = `refund-${orderId}`;
+      const refundRef = doc(getWalletTransactionsCol(), refundTransactionId);
+
+      return await runTransaction(db, async (tx) => {
+        const orderSnap = await tx.get(orderRef);
+        const refundSnap = await tx.get(refundRef);
+        if (!orderSnap.exists()) throw new Error("Pesanan tidak ditemukan saat refund.");
+        const order = orderSnap.data();
+
+        if (refundSnap.exists() || order.refundStatus === "Refunded") {
+          return { refunded: true, alreadyRefunded: true, amount: Number(order.refundAmount || order.price || 0) };
+        }
+        if (order.paymentMethod !== "Saldo" || order.paymentStatus !== "Diterima") {
+          throw new Error("Pesanan tidak memenuhi syarat refund saldo.");
+        }
+        if (requireManualReview && (order.status !== "Perlu Pemeriksaan" || order.supplierDispatchStatus !== "review_required")) {
+          throw new Error("Pesanan tidak lagi berada pada status Perlu Pemeriksaan.");
+        }
+        if (order.supplierOrderId) {
+          throw new Error("Supplier sudah memberikan ID pesanan. Refund otomatis dibatalkan untuk mencegah saldo ganda.");
+        }
+        if (!order.customerUid) throw new Error("ID pelanggan tidak ditemukan pada pesanan.");
+
+        const customerRef = getUserDocRef(order.customerUid);
+        const customerSnap = await tx.get(customerRef);
+        if (!customerSnap.exists()) throw new Error("Profil pelanggan tidak ditemukan.");
+
+        const amount = Number(order.price);
+        const balanceBefore = Number(customerSnap.data().balance || 0);
+        const balanceAfter = balanceBefore + amount;
+        if (!Number.isSafeInteger(amount) || amount <= 0 || !Number.isSafeInteger(balanceAfter)) {
+          throw new Error("Nominal refund atau saldo pelanggan tidak valid.");
+        }
+
+        const now = new Date().toISOString();
+        tx.update(customerRef, {
+          balance: balanceAfter,
+          walletUpdatedAt: now,
+          lastWalletTransactionId: refundTransactionId
+        });
+        tx.set(refundRef, {
+          customerUid: order.customerUid,
+          type: "refund",
+          amount,
+          balanceBefore,
+          balanceAfter,
+          orderId,
+          referenceId: orderId,
+          description: `${refundType === "admin_reviewed" ? "Refund hasil pemeriksaan admin" : "Refund otomatis"} pesanan ${order.productName || orderId}`,
+          reason,
+          source: refundType === "admin_reviewed" ? "indosmm_admin_reviewed_refund" : "indosmm_auto_refund",
+          createdAt: now,
+          approvedBy: refundType === "admin_reviewed" ? (auth?.currentUser?.uid || null) : null
+        });
+        tx.update(orderRef, {
+          status: "Refunded",
+          paymentStatus: "Dikembalikan",
+          supplierDispatchStatus: "refunded",
+          supplierDispatchError: String(supplierError || reason).slice(0, 400),
+          supplierDispatchFailedAt: now,
+          refundStatus: "Refunded",
+          refundReason: reason,
+          refundAmount: amount,
+          refundTransactionId,
+          refundType,
+          refundedAt: now,
+          refundedBy: refundType === "admin_reviewed" ? (auth?.currentUser?.uid || null) : null
+        });
+
+        return { refunded: true, alreadyRefunded: false, amount };
+      });
+    }
+
     async function submitIndosmmOrderForApprovedOrder(orderId) {
       const orderRef = doc(db, "artifacts", appId, "public", "data", "orders", orderId);
       const payload = await runTransaction(db, async (transaction) => {
@@ -2298,21 +2464,35 @@
         if (!snap.exists()) throw new Error("Dokumen pesanan tidak ditemukan.");
         const data = snap.data();
         if (data.paymentStatus !== "Diterima") throw new Error("Pembayaran belum diverifikasi.");
+        if (data.refundStatus === "Refunded" || data.supplierDispatchStatus === "refunded") {
+          throw new Error("Pesanan ini sudah di-refund dan tidak dapat dikirim ulang.");
+        }
+        if (data.supplierDispatchStatus === "failed_non_refundable") {
+          throw new Error("Pesanan gagal karena data pelanggan tidak valid dan tidak dapat dikirim ulang.");
+        }
         if (!data.supplierServiceId) return { manual: true };
         if (data.supplierOrderId) return { alreadySent: true, supplierOrderId: data.supplierOrderId };
         if (["sending", "sent"].includes(data.supplierDispatchStatus)) {
           throw new Error("Pengiriman supplier sedang berjalan atau sudah dilakukan. Cek status sebelum tindakan lain.");
+        }
+        const supplierType = String(data.supplierType || "Default").trim();
+        const dispatchPayload = {
+          service: String(data.supplierServiceId),
+          supplierType,
+          link: String(data.target || ""),
+          quantity: Number(data.quantity)
+        };
+        if (isCustomCommentsServiceType(supplierType)) {
+          // Validasi final dilakukan backend sebelum permintaan add dikirim.
+          // Dengan demikian, kesalahan data tetap ditangani melalui alur refund aman.
+          dispatchPayload.comments = Array.isArray(data.comments) ? data.comments : [];
         }
         transaction.update(orderRef, {
           supplierDispatchStatus: "sending",
           supplierDispatchStartedAt: new Date().toISOString(),
           supplierDispatchError: ""
         });
-        return {
-          service: String(data.supplierServiceId),
-          link: String(data.target || ""),
-          quantity: Number(data.quantity)
-        };
+        return dispatchPayload;
       });
       if (payload.manual) return { manual: true };
       if (payload.alreadySent) return { alreadySent: true };
@@ -2329,18 +2509,86 @@
         });
         return { sent: true, supplierOrderId };
       } catch (error) {
-        try {
-          await updateDoc(orderRef, {
-            supplierDispatchStatus: "failed",
-            supplierDispatchError: String(error.message || error).slice(0, 400),
-            supplierDispatchFailedAt: new Date().toISOString()
-          });
-        } catch (writeError) {
-          console.error("Gagal mencatat kegagalan dispatch:", writeError);
+        const errorMessage = String(error.message || error).slice(0, 400);
+        const failure = classifyIndosmmDispatchError(error);
+        const now = new Date().toISOString();
+
+        if (failure.action === "refund") {
+          try {
+            const refund = await refundWalletOrderOnce(orderRef, failure.reason, errorMessage);
+            return { sent: false, refunded: true, alreadyRefunded: refund.alreadyRefunded, refundAmount: refund.amount };
+          } catch (refundError) {
+            console.error("Refund otomatis belum dapat diselesaikan:", orderId, refundError);
+            await updateDoc(orderRef, {
+              status: "Perlu Pemeriksaan",
+              supplierDispatchStatus: "review_required",
+              supplierDispatchError: `${errorMessage} | Refund belum selesai: ${String(refundError.message || refundError).slice(0, 220)}`,
+              supplierDispatchFailedAt: now,
+              refundStatus: "Pending Review",
+              refundReviewRequired: true
+            });
+            return { sent: false, reviewRequired: true, error: String(refundError.message || refundError) };
+          }
         }
-        throw error;
+
+        if (failure.action === "non_refundable") {
+          await updateDoc(orderRef, {
+            status: "Gagal",
+            supplierDispatchStatus: "failed_non_refundable",
+            supplierDispatchError: errorMessage,
+            supplierDispatchFailedAt: now,
+            refundStatus: "Rejected",
+            refundReason: failure.reason,
+            refundEligible: false
+          });
+          return { sent: false, nonRefundable: true, error: errorMessage };
+        }
+
+        await updateDoc(orderRef, {
+          status: "Perlu Pemeriksaan",
+          supplierDispatchStatus: "review_required",
+          supplierDispatchError: errorMessage,
+          supplierDispatchFailedAt: now,
+          refundStatus: "Pending Review",
+          refundReviewRequired: true
+        });
+        return { sent: false, reviewRequired: true, error: errorMessage };
       }
     }
+
+    // Manual refund is available only after an admin has checked the supplier's
+    // order history and confirmed that no supplier order was created.
+    window.refundReviewedWalletOrder = async function(orderId) {
+      if (currentUserProfile?.role !== "admin" || !auth?.currentUser) {
+        return showToast("Akses admin diperlukan untuk refund manual.", "warning");
+      }
+      const order = allOrders.find(item => item.id === orderId);
+      if (!order || order.paymentMethod !== "Saldo" || order.paymentStatus !== "Diterima") {
+        return showToast("Pesanan ini bukan pesanan saldo yang memenuhi syarat refund.", "warning");
+      }
+      if (order.status !== "Perlu Pemeriksaan" || order.supplierDispatchStatus !== "review_required" || order.supplierOrderId) {
+        return showToast("Refund manual hanya tersedia untuk pesanan Perlu Pemeriksaan yang belum memiliki ID supplier.", "warning");
+      }
+      const confirmed = window.confirm(
+        "Konfirmasi refund manual? Lanjutkan HANYA setelah Anda memeriksa Riwayat Order IndoSMM dan memastikan pesanan ini TIDAK diterima/dibuat oleh supplier. Saldo pelanggan akan dikembalikan satu kali."
+      );
+      if (!confirmed) return;
+      try {
+        const orderRef = doc(db, "artifacts", appId, "public", "data", "orders", orderId);
+        const result = await refundWalletOrderOnce(
+          orderRef,
+          "Admin memeriksa riwayat IndoSMM dan memastikan pesanan tidak diterima supplier.",
+          order.supplierDispatchError || "Penerimaan supplier tidak terkonfirmasi.",
+          { type: "admin_reviewed", requireManualReview: true }
+        );
+        showToast(result.alreadyRefunded
+          ? "Refund untuk pesanan ini sudah pernah dilakukan. Tidak ada saldo yang ditambahkan lagi."
+          : `Refund manual berhasil. ${formatRupiah(result.amount)} dikembalikan ke saldo pelanggan.`, "success");
+      } catch (error) {
+        console.error("Refund manual pesanan gagal:", error);
+        showToast("Refund manual tidak berhasil: " + error.message, "warning");
+      }
+    };
 
     // Pesanan yang dibayar dengan saldo sudah berstatus Diterima sejak checkout.
     // Dispatch dijalankan dari sesi ADMIN agar token admin yang dipakai backend
@@ -2354,7 +2602,7 @@
         order.supplierAutoDispatch === true &&
         Boolean(order.supplierServiceId) &&
         !order.supplierOrderId &&
-        !["sending", "sent", "failed"].includes(order.supplierDispatchStatus)
+        !["sending", "sent", "failed", "failed_non_refundable", "review_required", "refunded"].includes(order.supplierDispatchStatus)
       );
 
       for (const order of candidates) {
@@ -2364,6 +2612,12 @@
           const result = await submitIndosmmOrderForApprovedOrder(order.id);
           if (result?.sent) {
             showToast(`Pesanan saldo berhasil dikirim ke IndoSMM. ID: ${result.supplierOrderId}`, "success");
+          } else if (result?.refunded) {
+            showToast(`Pesanan ${order.id} gagal karena kendala supplier. ${formatRupiah(result.refundAmount)} telah dikembalikan ke saldo pelanggan.`, "success");
+          } else if (result?.nonRefundable) {
+            showToast(`Pesanan ${order.id} gagal karena data target/jumlah pelanggan. Tidak ada refund otomatis.`, "warning");
+          } else if (result?.reviewRequired) {
+            showToast(`Pesanan ${order.id} perlu pemeriksaan. Belum ada refund karena penerimaan supplier belum dipastikan.`, "warning");
           }
         } catch (error) {
           console.error("Dispatch otomatis pesanan saldo gagal:", order.id, error);
@@ -2377,11 +2631,17 @@
     window.retryIndosmmOrder = async function(orderId) {
       const order = allOrders.find(item => item.id === orderId);
       if (!order || order.paymentStatus !== "Diterima" || !order.supplierServiceId || order.supplierOrderId) return;
+      if (order.refundStatus === "Refunded" || order.supplierDispatchStatus === "refunded" || order.supplierDispatchStatus === "failed_non_refundable") {
+        return showToast("Pesanan ini tidak dapat dikirim ulang.", "warning");
+      }
       const confirmed = window.confirm("Sebelum mencoba lagi, WAJIB cek Riwayat Order IndoSMM dan pastikan pesanan ini belum masuk. Jika sudah masuk, jangan kirim ulang agar tidak dobel. Lanjutkan?");
       if (!confirmed) return;
       try {
         const result = await submitIndosmmOrderForApprovedOrder(orderId);
         if (result.sent) showToast(`Berhasil dikirim ke IndoSMM. ID pesanan: ${result.supplierOrderId}`);
+        else if (result.refunded) showToast(`Refund ${formatRupiah(result.refundAmount)} sudah dikembalikan ke saldo pelanggan.`, "success");
+        else if (result.nonRefundable) showToast("Pesanan gagal karena data target/jumlah pelanggan tidak valid. Tidak ada refund.", "warning");
+        else if (result.reviewRequired) showToast("Pesanan perlu pemeriksaan manual. Saldo belum dikembalikan.", "warning");
       } catch (error) {
         showToast("Pengiriman masih gagal/perlu diperiksa: " + error.message, "warning");
       }
@@ -3284,7 +3544,7 @@ window.submitCartOrdersToFirestore = async function() {
       const min = Math.max(1, Number(product.supplierMin || 1));
       const max = Number(product.supplierMax || 0);
       if (!Number.isSafeInteger(quantity) || quantity < min || (max > 0 && quantity > max)) {
-        throw new Error(`Jumlah "${product.name}" harus ${min.toLocaleString("id-ID")} sampai ${max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan"} unit.`);
+        throw new Error(`Jumlah "${product.name}" harus ${min.toLocaleString("id-ID")} sampai ${max > 0 ? max.toLocaleString("id-ID") : "sesuai ketentuan layanan"} ${isCustomCommentsProduct(product) ? "komentar" : "unit"}.`);
       }
       if (!Number.isSafeInteger(baseQuantity) || baseQuantity <= 0 || !Number.isFinite(basePrice) || basePrice <= 0) {
         throw new Error(`Data harga atau base quantity produk "${product.name}" tidak valid.`);
@@ -3292,11 +3552,15 @@ window.submitCartOrdersToFirestore = async function() {
       if (typeof product.service !== "string" || !product.service.trim()) {
         throw new Error(`Produk "${product.name}" belum memiliki field service yang valid. Admin perlu memeriksa produk ini.`);
       }
+      const comments = isCustomCommentsProduct(product) ? getCustomCommentLines(item.comments) : null;
+      if (isCustomCommentsProduct(product) && (!comments || comments.length !== quantity)) {
+        throw new Error(`Jumlah komentar untuk "${product.name}" tidak sesuai dengan jumlah pesanan. Periksa kembali isi komentar di keranjang.`);
+      }
       const amount = Math.round(quantity * basePrice / baseQuantity);
       if (!Number.isSafeInteger(amount) || amount <= 0) {
         throw new Error(`Harga pesanan "${product.name}" tidak valid.`);
       }
-      preparedItems.push({ item, product, productRef, quantity, baseQuantity, amount });
+      preparedItems.push({ item, product, productRef, quantity, baseQuantity, amount, comments });
     }
 
     const totalCheckout = preparedItems.reduce((sum, entry) => sum + entry.amount, 0);
@@ -3319,7 +3583,7 @@ window.submitCartOrdersToFirestore = async function() {
     // dikeluarkan dari keranjang; item gagal tetap ada dan tidak didebit ulang.
     for (let index = 0; index < preparedItems.length; index++) {
       const entry = preparedItems[index];
-      const { item, product, productRef, quantity, baseQuantity, amount } = entry;
+      const { item, product, productRef, quantity, baseQuantity, amount, comments } = entry;
 
       if (!item.walletOrderId) item.walletOrderId = doc(getOrdersCol()).id;
       const orderId = item.walletOrderId;
@@ -3351,10 +3615,13 @@ window.submitCartOrdersToFirestore = async function() {
             throw new Error(`Harga atau satuan "${product.name}" berubah. Buka ulang keranjang sebelum checkout.`);
           }
           if (quantity < latestMin || (latestMax > 0 && quantity > latestMax)) {
-            throw new Error(`Jumlah "${product.name}" sudah tidak sesuai batas supplier terbaru.`);
+            throw new Error(`Jumlah "${product.name}" sudah tidak sesuai batas supplier terbaru${isCustomCommentsProduct(latestProduct) ? ' (jumlah komentar)' : ''}.`);
           }
 
           const canonicalProduct = { id: product.id, ...latestProduct };
+          if (normalizeSupplierServiceType(canonicalProduct.supplierType) !== normalizeSupplierServiceType(product.supplierType)) {
+            throw new Error(`Tipe layanan "${product.name}" berubah. Muat ulang katalog sebelum checkout.`);
+          }
           const profile = freshCustomerSnap.data();
           const balanceBefore = Number(profile.balance || 0);
           if (balanceBefore < amount) {
@@ -3393,6 +3660,7 @@ window.submitCartOrdersToFirestore = async function() {
             supplierMin: canonicalProduct.supplierMin || null,
             supplierMax: canonicalProduct.supplierMax || null,
             target: item.target,
+            ...(comments ? { comments, commentCount: comments.length } : {}),
             paymentMethod: "Saldo",
             paymentStatus: "Diterima",
             walletTransactionId: orderId,
@@ -3745,19 +4013,23 @@ container.innerHTML = myOrders.map(order => `
       </div>
 
       <p class="text-xs text-royal-400 font-semibold mt-2">
-        Jumlah: ${Number(order.quantity || 0).toLocaleString('id-ID')} Unit
+        ${isCustomCommentsServiceType(order.supplierType) ? 'Jumlah komentar' : 'Jumlah'}: ${Number(order.quantity || 0).toLocaleString('id-ID')} ${isCustomCommentsServiceType(order.supplierType) ? 'Komentar' : 'Unit'}
       </p>
 
       <p class="text-xs text-slate-400 mt-1">
-        Target: <span class="text-slate-200 font-medium">${order.target}</span>
+        Target: <span class="text-slate-200 font-medium">${escapeHtml(order.target || '')}</span>
       </p>
+      ${Array.isArray(order.comments) && order.comments.length ? `<div class="mt-2 rounded-xl bg-slate-950/50 border border-slate-700/60 p-3"><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-2">Komentar pesanan (${order.comments.length})</p><ol class="list-decimal pl-5 space-y-1 text-xs text-slate-300 max-h-40 overflow-y-auto">${order.comments.map(comment => `<li class="break-words">${escapeHtml(comment)}</li>`).join('')}</ol></div>` : ''}
       <p class="text-xs text-slate-400 mt-1">
         Pembayaran:
-        <span class="${order.paymentStatus === 'Diterima' ? 'text-emerald-400' : 'text-amber-300'} font-semibold">
+        <span class="${order.paymentStatus === 'Diterima' ? 'text-emerald-400' : order.paymentStatus === 'Dikembalikan' ? 'text-emerald-400' : 'text-amber-300'} font-semibold">
           ${order.paymentStatus || 'Menunggu Verifikasi'}
         </span>
         <span class="text-slate-500">&bull; ${order.paymentMethod || 'QRIS'}</span>
       </p>
+      ${order.refundStatus === "Refunded" ? `<p class="mt-2 text-xs font-semibold text-emerald-300">Saldo ${formatRupiah(order.refundAmount || order.price)} telah dikembalikan ke dompet Anda.</p>` : ""}
+      ${order.refundStatus === "Rejected" ? `<p class="mt-2 text-xs text-amber-200">Refund tidak berlaku karena data target atau jumlah pesanan tidak sesuai. Periksa kembali detail pesanan.</p>` : ""}
+      ${order.status === "Perlu Pemeriksaan" ? `<p class="mt-2 text-xs text-amber-200">Pesanan sedang diperiksa admin. Saldo belum dikembalikan karena status penerimaan supplier perlu dipastikan.</p>` : ""}
     </div>
 
     <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-700/60">
@@ -3847,11 +4119,12 @@ container.innerHTML = myOrders.map(order => `
             </div>
             <h4 class="font-bold text-white text-base">${order.productName}</h4>
             <p class="text-xs text-royal-400 font-semibold mt-1">
-  Jumlah Pesanan: ${order.quantity ? Number(order.quantity).toLocaleString('id-ID') : '-'} Unit
+  ${isCustomCommentsServiceType(order.supplierType) ? 'Jumlah Komentar' : 'Jumlah Pesanan'}: ${order.quantity ? Number(order.quantity).toLocaleString('id-ID') : '-'} ${isCustomCommentsServiceType(order.supplierType) ? 'Komentar' : 'Unit'}
 </p>
             <div class="text-xs text-slate-300 space-y-0.5 pt-1">
               <p><span class="text-slate-400">Pelanggan:</span> ${order.customerName} (${order.customerEmail}) &bull; WA: ${order.customerWhatsapp || '-'}</p>
-              <p><span class="text-slate-400">Target Akun/Link:</span> <span class="text-royal-300 font-semibold">${order.target}</span></p>
+              <p><span class="text-slate-400">Target Akun/Link:</span> <span class="text-royal-300 font-semibold">${escapeHtml(order.target || '')}</span></p>
+              ${Array.isArray(order.comments) && order.comments.length ? `<div class="mt-2 rounded-lg border border-slate-700/60 bg-slate-950/50 p-3"><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-2">Custom Comments (${order.comments.length})</p><ol class="list-decimal pl-5 space-y-1 text-xs text-slate-300 max-h-48 overflow-y-auto">${order.comments.map(comment => `<li class="break-words">${escapeHtml(comment)}</li>`).join('')}</ol></div>` : ''}
               <p><span class="text-slate-400">Total Tagihan:</span> <span class="text-white font-bold">${formatRupiah(order.price)}</span></p>
               ${order.supplierServiceId ? `<p><span class="text-slate-400">Supplier:</span> IndoSMM #${escapeHtml(order.supplierServiceId)} • ${order.supplierOrderId ? `Order #${escapeHtml(order.supplierOrderId)} (${escapeHtml(order.supplierStatus || "status belum dicek")})` : escapeHtml(order.supplierDispatchStatus || "belum dikirim")}</p>` : ""}
               ${order.supplierDispatchError ? `<p class="text-amber-300">Catatan supplier: ${escapeHtml(order.supplierDispatchError)}</p>` : ""}
@@ -3890,7 +4163,8 @@ container.innerHTML = myOrders.map(order => `
       <span class="px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
         <i class="fa-solid fa-check"></i> Sudah Diterima
       </span>
-      ${order.supplierServiceId && !order.supplierOrderId && !["sending", "sent"].includes(order.supplierDispatchStatus) ? `<button onclick="retryIndosmmOrder('${order.id}')" class="px-3 py-2 rounded-lg ${order.supplierDispatchStatus === 'failed' ? 'bg-amber-600 hover:bg-amber-500' : 'bg-blue-600 hover:bg-blue-500'} text-white text-xs font-bold">${order.supplierDispatchStatus === 'failed' ? 'Periksa lalu coba lagi' : 'Kirim ke IndoSMM'}</button>` : ""}
+      ${order.supplierServiceId && !order.supplierOrderId && ["failed", "review_required"].includes(order.supplierDispatchStatus) ? `<button onclick="retryIndosmmOrder('${order.id}')" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Periksa lalu coba lagi</button>` : ""}
+      ${order.status === "Perlu Pemeriksaan" && order.supplierDispatchStatus === "review_required" && !order.supplierOrderId && order.paymentMethod === "Saldo" ? `<button onclick="refundReviewedWalletOrder('${order.id}')" class="px-3 py-2 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold">Refund setelah cek supplier</button>` : ""}
     `}
   </div>
 </div>
@@ -3899,15 +4173,9 @@ container.innerHTML = myOrders.map(order => `
           <!-- Kontrol Ubah Status Pesanan -->
           <div class="flex flex-wrap items-center gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-700/70">
             <span class="text-xs text-slate-400 mr-1">Status:</span>
-            <select 
-              onchange="updateOrderStatus('${order.id}', this.value)"
-              class="px-3 py-2 rounded-xl bg-navy-900 border border-slate-700 text-xs sm:text-sm font-semibold text-white focus:border-royal-500 focus:outline-none cursor-pointer"
-            >
-              <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
-              <option value="Diproses" ${order.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
-              <option value="Selesai" ${order.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
-            </select>
-            ${getStatusBadgeHTML(order.status)}
+            ${["Refunded", "Gagal", "Perlu Pemeriksaan"].includes(order.status)
+              ? getStatusBadgeHTML(order.status)
+              : `<select onchange="updateOrderStatus('${order.id}', this.value)" class="px-3 py-2 rounded-xl bg-navy-900 border border-slate-700 text-xs sm:text-sm font-semibold text-white focus:border-royal-500 focus:outline-none cursor-pointer"><option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option><option value="Diproses" ${order.status === 'Diproses' ? 'selected' : ''}>Diproses</option><option value="Selesai" ${order.status === 'Selesai' ? 'selected' : ''}>Selesai</option></select>${getStatusBadgeHTML(order.status)}`}
             ${order.supplierOrderId ? `<button type="button" onclick="updateIndosmmOrderStatus('${order.id}')" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold"><i class="fa-solid fa-rotate"></i> Cek Status Supplier</button>` : ""}
             <button
               type="button"
@@ -3983,6 +4251,9 @@ window.viewPaymentProof = async function(orderId) {
           const result = await submitIndosmmOrderForApprovedOrder(orderId);
           if (result.sent) showToast(`Berhasil dikirim ke IndoSMM. ID pesanan: ${result.supplierOrderId}`);
           else if (result.alreadySent) showToast("Pesanan sudah pernah dikirim ke IndoSMM.");
+          else if (result.refunded) showToast(`Pesanan gagal karena kendala supplier. ${formatRupiah(result.refundAmount)} telah dikembalikan ke saldo pelanggan.`, "success");
+          else if (result.nonRefundable) showToast("Pesanan gagal karena data target/jumlah pelanggan tidak valid. Tidak ada refund otomatis.", "warning");
+          else if (result.reviewRequired) showToast("Pesanan perlu pemeriksaan admin. Saldo belum dikembalikan.", "warning");
           else showToast("Pesanan supplier tidak perlu dikirim otomatis.", "info");
         } else {
           showToast("Pembayaran berhasil dikonfirmasi. Pesanan ini masih diproses secara manual.");
@@ -4314,6 +4585,15 @@ window.saveProductForm = async function(event) {
     }
 
     function getStatusBadgeHTML(status) {
+      if (status === 'Refunded') {
+        return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Refunded · Saldo Kembali</span>`;
+      }
+      if (status === 'Gagal') {
+        return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-500/15 text-red-300 border border-red-500/30">Gagal · Non-refundable</span>`;
+      }
+      if (status === 'Perlu Pemeriksaan') {
+        return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Perlu Pemeriksaan</span>`;
+      }
       if (status === 'Selesai') {
         return `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Selesai</span>`;
       }
@@ -4331,7 +4611,8 @@ function getCustomerFacingProductDescription(product) {
 
   const min = Math.max(1, Number(product.supplierMin || 1));
   const max = Number(product.supplierMax || 0);
-  return `Batas pemesanan: ${min.toLocaleString('id-ID')}–${max > 0 ? max.toLocaleString('id-ID') : 'sesuai ketentuan layanan'} unit.`;
+  const unitLabel = isCustomCommentsProduct(product) ? 'komentar' : 'unit';
+  return `Batas pemesanan: ${min.toLocaleString('id-ID')}–${max > 0 ? max.toLocaleString('id-ID') : 'sesuai ketentuan layanan'} ${unitLabel}.`;
 }
 
 function getActiveCatalogProducts() {
@@ -4401,15 +4682,35 @@ function renderSelectedCatalogService(product, resetFields = false) {
   }
   flags.innerHTML = flagItems.map(item => `<span class="rounded-full border border-white/10 bg-white/[.04] px-2.5 py-1 text-[10px] font-semibold text-slate-400">${escapeHtml(item)}</span>`).join('');
 
+  const customComments = isCustomCommentsProduct(product);
+  const quantityLabel = document.getElementById('catalog-quantity-label');
+  const quantityInput = document.getElementById('catalog-order-quantity');
+  const quantityHelp = document.getElementById('catalog-quantity-help');
+  const commentsWrap = document.getElementById('catalog-custom-comments-wrap');
+  const commentsInput = document.getElementById('catalog-order-comments');
+  if (quantityLabel) quantityLabel.innerHTML = customComments
+    ? '<i class="fa-solid fa-hashtag mr-1 text-blue-300"></i> Jumlah Komentar (otomatis)'
+    : '<i class="fa-solid fa-hashtag mr-1 text-blue-300"></i> Jumlah Pesanan';
+  if (quantityInput) {
+    quantityInput.readOnly = customComments;
+    quantityInput.required = !customComments;
+    quantityInput.inputMode = customComments ? 'none' : 'numeric';
+    quantityInput.classList.toggle('opacity-80', customComments);
+  }
+  commentsWrap?.classList.toggle('hidden', !customComments);
+  if (commentsInput) commentsInput.required = customComments;
+
   if (isNewSelection) {
     updateCatalogTargetField(product);
-    const quantityInput = document.getElementById('catalog-order-quantity');
     quantityInput.min = String(min);
     quantityInput.max = max > 0 ? String(max) : '';
     quantityInput.value = '';
-    quantityInput.placeholder = `Masukkan jumlah (min. ${min.toLocaleString('id-ID')})`;
-    document.getElementById('catalog-quantity-help').textContent = `Min: ${min.toLocaleString('id-ID')} • Maks: ${max > 0 ? max.toLocaleString('id-ID') : 'Sesuai ketentuan layanan'}`;
-    document.getElementById('catalog-order-price').textContent = 'Masukkan jumlah pesanan';
+    quantityInput.placeholder = customComments ? 'Dihitung otomatis dari komentar' : `Masukkan jumlah (min. ${min.toLocaleString('id-ID')})`;
+    if (commentsInput) commentsInput.value = '';
+    if (quantityHelp) quantityHelp.textContent = customComments
+      ? `Jumlah dihitung dari komentar. Min: ${min.toLocaleString('id-ID')} • Maks: ${max > 0 ? max.toLocaleString('id-ID') : 'Sesuai ketentuan layanan'}.`
+      : `Min: ${min.toLocaleString('id-ID')} • Maks: ${max > 0 ? max.toLocaleString('id-ID') : 'Sesuai ketentuan layanan'}`;
+    document.getElementById('catalog-order-price').textContent = customComments ? 'Tulis komentar terlebih dahulu' : 'Masukkan jumlah pesanan';
   } else {
     updateCatalogOrderPrice();
   }
@@ -4676,7 +4977,22 @@ window.updateCatalogOrderPrice = function() {
   if (!activeOrderProduct) return;
   const input = document.getElementById('catalog-order-quantity');
   const priceElement = document.getElementById('catalog-order-price');
+  const quantityHelp = document.getElementById('catalog-quantity-help');
   if (!input || !priceElement) return;
+  const customComments = isCustomCommentsProduct(activeOrderProduct);
+  const comments = customComments ? getCustomCommentLines(document.getElementById('catalog-order-comments')?.value) : [];
+  if (customComments) {
+    input.value = comments.length ? String(comments.length) : '';
+    if (quantityHelp) {
+      const countText = `${comments.length.toLocaleString('id-ID')} komentar terdeteksi`;
+      quantityHelp.textContent = `${countText}. Baris kosong diabaikan. Batas layanan: min ${Math.max(1, Number(activeOrderProduct.supplierMin || 1)).toLocaleString('id-ID')} • maks ${Number(activeOrderProduct.supplierMax || 0) > 0 ? Number(activeOrderProduct.supplierMax).toLocaleString('id-ID') : 'sesuai ketentuan'}.`;
+    }
+    if (!comments.length) {
+      priceElement.textContent = 'Tulis komentar terlebih dahulu';
+      return;
+    }
+  }
+
   const rawQuantity = input.value.trim();
   if (!rawQuantity) {
     priceElement.textContent = 'Masukkan jumlah pesanan';
@@ -4689,7 +5005,7 @@ window.updateCatalogOrderPrice = function() {
   const baseQuantity = Math.max(1, Number(activeOrderProduct.baseQuantity || 1000));
   const basePrice = Number(activeOrderProduct.price || 0);
   if (!Number.isInteger(quantity) || quantity < min || (max > 0 && quantity > max)) {
-    priceElement.textContent = `Jumlah harus ${min.toLocaleString('id-ID')}–${max > 0 ? max.toLocaleString('id-ID') : 'sesuai ketentuan'} unit`;
+    priceElement.textContent = `Jumlah harus ${min.toLocaleString('id-ID')}–${max > 0 ? max.toLocaleString('id-ID') : 'sesuai ketentuan'} ${customComments ? 'komentar' : 'unit'}`;
     return;
   }
   if (!Number.isFinite(basePrice) || basePrice < 0) {
@@ -4697,6 +5013,11 @@ window.updateCatalogOrderPrice = function() {
     return;
   }
   priceElement.textContent = formatRupiah(Math.round((quantity * basePrice) / baseQuantity));
+};
+
+window.updateCustomCommentCount = function() {
+  if (!isCustomCommentsProduct(activeOrderProduct)) return;
+  window.updateCatalogOrderPrice();
 };
 
 window.openOrderModal = function(productId) {
@@ -4727,13 +5048,20 @@ window.submitCatalogOrderToCart = function(event) {
   const targetInput = document.getElementById('catalog-target-input');
   const quantityInput = document.getElementById('catalog-order-quantity');
   const target = targetInput.value.trim();
+  const customComments = isCustomCommentsProduct(activeOrderProduct);
+  const comments = customComments ? getCustomCommentLines(document.getElementById('catalog-order-comments')?.value) : null;
   const quantityText = quantityInput.value.trim();
   if (!target) {
-    showToast('Masukkan username atau link target terlebih dahulu.', 'warning');
+    showToast('Masukkan link target terlebih dahulu.', 'warning');
     targetInput.focus();
     return;
   }
-  if (!quantityText) {
+  if (customComments && !comments.length) {
+    showToast('Tulis minimal satu komentar. Satu baris dihitung sebagai satu komentar.', 'warning');
+    document.getElementById('catalog-order-comments')?.focus();
+    return;
+  }
+  if (!customComments && !quantityText) {
     showToast('Masukkan jumlah pesanan terlebih dahulu.', 'warning');
     quantityInput.focus();
     return;
@@ -4753,14 +5081,15 @@ window.submitCatalogOrderToCart = function(event) {
     }
   }
 
-  const quantity = Number(quantityText);
+  const quantity = customComments ? comments.length : Number(quantityText);
   const min = Math.max(1, Number(activeOrderProduct.supplierMin || 1));
   const max = Number(activeOrderProduct.supplierMax || 0);
   const baseQuantity = Math.max(1, Number(activeOrderProduct.baseQuantity || 1000));
   const basePrice = Number(activeOrderProduct.price || 0);
   if (!Number.isInteger(quantity) || quantity < min || (max > 0 && quantity > max)) {
-    showToast(`Jumlah harus minimal ${min.toLocaleString('id-ID')}${max > 0 ? ` dan maksimal ${max.toLocaleString('id-ID')}` : ''} unit.`, 'warning');
-    quantityInput.focus();
+    showToast(`Jumlah harus minimal ${min.toLocaleString('id-ID')}${max > 0 ? ` dan maksimal ${max.toLocaleString('id-ID')}` : ''} ${customComments ? 'komentar' : 'unit'}.`, 'warning');
+    if (customComments) document.getElementById('catalog-order-comments')?.focus();
+    else quantityInput.focus();
     return;
   }
   if (!Number.isFinite(basePrice) || basePrice < 0) {
@@ -4770,12 +5099,16 @@ window.submitCatalogOrderToCart = function(event) {
 
   const totalPrice = Math.round((quantity * basePrice) / baseQuantity);
   const cartProduct = { ...activeOrderProduct, price: totalPrice };
-  cart.push({ cartId: Date.now() + Math.floor(Math.random() * 1000), product: cartProduct, target, quantity });
+  cart.push({ cartId: Date.now() + Math.floor(Math.random() * 1000), product: cartProduct, target, quantity, ...(comments ? { comments } : {}) });
   updateCartUI();
   targetInput.value = '';
   quantityInput.value = '';
+  if (customComments) {
+    const commentsInput = document.getElementById('catalog-order-comments');
+    if (commentsInput) commentsInput.value = '';
+  }
   updateCatalogOrderPrice();
-  showToast(`Pesanan ${quantity.toLocaleString('id-ID')} unit berhasil dimasukkan ke keranjang!`);
+  showToast(`Pesanan ${quantity.toLocaleString('id-ID')} ${customComments ? 'komentar' : 'unit'} berhasil dimasukkan ke keranjang!`);
 };
 
 window.submitOrderToCart = window.submitCatalogOrderToCart;
@@ -4914,19 +5247,27 @@ function updateCartUI() {
       
 <div class="mt-3 p-3 rounded-xl bg-navy-950/70 border border-slate-700/50">
   <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">
-    Jumlah Pesanan
+    ${isCustomCommentsProduct(item.product) ? 'Jumlah Komentar' : 'Jumlah Pesanan'}
   </p>
   <p class="text-sm font-bold text-royal-400">
-    ${Number(item.quantity || 0).toLocaleString('id-ID')} Unit
+    ${Number(item.quantity || 0).toLocaleString('id-ID')} ${isCustomCommentsProduct(item.product) ? 'Komentar' : 'Unit'}
   </p>
 </div>
+
+${isCustomCommentsProduct(item.product) ? `
+<div class="mt-3 p-3 rounded-xl bg-navy-950/70 border border-slate-700/50">
+  <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-2">Komentar yang akan dikirim</p>
+  <ol class="list-decimal pl-5 space-y-1 text-xs text-slate-200 max-h-40 overflow-y-auto">
+    ${(Array.isArray(item.comments) ? item.comments : []).map(comment => `<li class="break-words">${escapeHtml(comment)}</li>`).join('')}
+  </ol>
+</div>` : ''}
 
 <div class="mt-3 p-3 rounded-xl bg-navy-950/70 border border-slate-700/50">
   <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">
     Target Akun
   </p>
   <p class="text-sm text-slate-200 break-all">
-    <i class="fa-solid fa-link text-royal-400 mr-1"></i>${item.target}
+    <i class="fa-solid fa-link text-royal-400 mr-1"></i>${escapeHtml(item.target)}
   </p>
 </div>
 
