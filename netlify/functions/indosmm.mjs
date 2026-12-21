@@ -110,20 +110,109 @@ function normalizeServiceList(data) {
   })).filter(item => item.service && item.name);
 }
 
+function normalizeSupplierType(value) {
+  return String(value || "Default").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+}
+
+function splitCustomComments(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map(item => String(item ?? "").trim());
+}
+
+function taggedError(message, code, flags = {}, statusCode = 400) {
+  return Object.assign(new Error(String(message || "Terjadi kesalahan IndoSMM.")), {
+    code,
+    statusCode,
+    ...flags
+  });
+}
+
+function classifyExplicitSupplierRejection(message) {
+  const value = String(message || "").toLowerCase();
+
+  // Refund only when the supplier explicitly says its own balance is insufficient.
+  if (/insufficient.{0,24}balance|balance.{0,24}(insufficient|too low|not enough|low)|not enough.{0,24}balance|low.{0,12}balance|insufficient funds|not enough funds|no funds|saldo\s+(?:supplier\s+)?(?:tidak\s+)?cukup|saldo\s+tidak\s+mencukupi/.test(value)) {
+    return { code: "SUPPLIER_INSUFFICIENT_BALANCE", refundEligible: true };
+  }
+
+  if (/invalid\s+api\s+key|api\s+key.{0,12}(invalid|unauthorized)|unauthorized|authentication failed|invalid credentials/.test(value)) {
+    return { code: "SYSTEM_CONFIGURATION_ERROR", refundEligible: true };
+  }
+
+  // These errors are attributable to the customer's target/data and are not refundable.
+  if (/private|privat|target.{0,24}(invalid|not found|tidak valid|tidak ditemukan)|(?:invalid|incorrect|wrong).{0,16}(link|url|username|target)|(?:link|url|username|target).{0,16}(invalid|not found|not accessible|tidak valid|tidak ditemukan)|user.{0,12}not found|account.{0,12}not found/.test(value)) {
+    return { code: "CUSTOMER_TARGET_INVALID", refundEligible: false };
+  }
+
+  // These are clear supplier-side rejections received before an order ID is returned.
+  if (/service (?:is )?(?:unavailable|inactive|disabled|not available|not found)|layanan.{0,24}(tidak tersedia|dinonaktifkan|tidak ditemukan)|provider.{0,16}(maintenance|unavailable)|maintenance/.test(value)) {
+    return { code: "SUPPLIER_SERVICE_UNAVAILABLE", refundEligible: true };
+  }
+
+  // A generic provider error does not prove the order was not accepted.
+  return { code: "SUPPLIER_RESULT_UNCERTAIN", reviewRequired: true };
+}
+
 async function indosmmRequest(fields) {
   const apiKey = process.env.INDOSMM_API_KEY;
-  if (!apiKey) throw new Error("Secret INDOSMM_API_KEY belum tersedia pada scope Functions Netlify.");
+  if (!apiKey) {
+    throw taggedError(
+      "Secret INDOSMM_API_KEY belum tersedia pada scope Functions Netlify.",
+      "SYSTEM_CONFIGURATION_ERROR",
+      { refundEligible: true }
+    );
+  }
+
   const form = new URLSearchParams({ key: apiKey, ...Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, String(v)])) });
-  const response = await fetch(INDOSMM_API_URL, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: form.toString()
-  });
+  let response;
+  try {
+    response = await fetch(INDOSMM_API_URL, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: form.toString()
+    });
+  } catch (error) {
+    // A network failure during an add call can happen after the supplier accepted it.
+    // Never refund in this case until the admin checks the supplier order history.
+    if (fields.action === "add") {
+      throw taggedError(
+        "Koneksi ke IndoSMM terputus saat mengirim pesanan; penerimaan supplier belum dapat dipastikan.",
+        "SUPPLIER_REQUEST_UNCERTAIN",
+        { reviewRequired: true },
+        502
+      );
+    }
+    throw error;
+  }
+
   const text = await response.text();
   let data;
-  try { data = JSON.parse(text); } catch { throw new Error(`Respons IndoSMM bukan JSON (HTTP ${response.status}).`); }
-  if (!response.ok) throw new Error(data?.error || `IndoSMM merespons HTTP ${response.status}.`);
-  if (data?.error) throw new Error(String(data.error));
+  try {
+    data = JSON.parse(text);
+  } catch {
+    if (fields.action === "add") {
+      throw taggedError(
+        `Respons IndoSMM bukan JSON (HTTP ${response.status}); penerimaan pesanan belum dapat dipastikan.`,
+        "SUPPLIER_RESPONSE_UNCERTAIN",
+        { reviewRequired: true },
+        502
+      );
+    }
+    throw new Error(`Respons IndoSMM bukan JSON (HTTP ${response.status}).`);
+  }
+
+  if (!response.ok || data?.error) {
+    const message = String(data?.error || `IndoSMM merespons HTTP ${response.status}.`);
+    if (fields.action === "add") {
+      const classification = classifyExplicitSupplierRejection(message);
+      throw taggedError(message, classification.code, {
+        refundEligible: classification.refundEligible === true,
+        reviewRequired: classification.reviewRequired === true
+      }, response.status >= 500 ? 502 : 400);
+    }
+    throw new Error(message);
+  }
+
   return data;
 }
 
@@ -179,25 +268,108 @@ export default async (request) => {
     }
 
     if (action === "add") {
-      const serviceId = String(body.service || "");
+      const serviceId = String(body.service || "").trim();
       const link = String(body.link || "").trim();
-      const quantity = Number(body.quantity);
-      if (!/^\d+$/.test(serviceId)) return json(400, { error: "ID layanan supplier tidak valid." });
-      if (!link || link.length > 2000) return json(400, { error: "Link atau username target tidak valid." });
-      if (!Number.isSafeInteger(quantity) || quantity < 1) return json(400, { error: "Jumlah pesanan tidak valid." });
+      const expectedType = normalizeSupplierType(body.supplierType || "Default");
+      if (!/^\d+$/.test(serviceId)) {
+        throw taggedError("ID layanan supplier tidak valid.", "SUPPLIER_CATALOG_ERROR", { refundEligible: true });
+      }
+      if (!link || link.length > 2000) {
+        throw taggedError("Link atau username target tidak valid.", "CUSTOMER_TARGET_INVALID", { refundEligible: false });
+      }
 
-      // Recheck supplier constraints and ensure the selected service uses the documented Default order format.
-      const services = await getServices();
+      // Fetch supplier catalogue before creating an order. Any validation failure
+      // below is still pre-submit, so no supplier order has been created yet.
+      let services;
+      try {
+        services = await getServices();
+      } catch (error) {
+        if (error.code === "SYSTEM_CONFIGURATION_ERROR") throw error;
+        throw taggedError(
+          `Katalog layanan IndoSMM tidak dapat diperiksa: ${error.message || error}`,
+          "SUPPLIER_CATALOG_UNAVAILABLE",
+          { refundEligible: true },
+          502
+        );
+      }
+
       const service = services.find(item => item.service === serviceId);
-      if (!service) return json(400, { error: "ID layanan tidak ditemukan pada katalog IndoSMM. Sinkronkan ulang katalog." });
-      if (String(service.type).trim().toLowerCase() !== "default") return json(400, { error: "Jenis layanan ini bukan Default dan membutuhkan format API khusus." });
+      if (!service) {
+        throw taggedError(
+          "ID layanan tidak ditemukan pada katalog IndoSMM. Layanan mungkin sudah dihapus atau berubah.",
+          "SUPPLIER_CATALOG_ERROR",
+          { refundEligible: true }
+        );
+      }
+
+      const actualType = normalizeSupplierType(service.type);
+      if (actualType !== expectedType) {
+        throw taggedError(
+          "Jenis layanan IndoSMM berubah sejak layanan dimasukkan ke toko. Pesanan belum dikirim ke supplier; sinkronkan katalog lalu periksa pesanan.",
+          "SUPPLIER_SERVICE_TYPE_CHANGED",
+          { refundEligible: true }
+        );
+      }
+      if (!["default", "custom comments"].includes(actualType)) {
+        throw taggedError(
+          `Tipe layanan ${service.type} belum didukung untuk pemesanan otomatis.`,
+          "SUPPLIER_CATALOG_ERROR",
+          { refundEligible: true }
+        );
+      }
+
+      let addFields;
+      let quantity;
+      if (actualType === "custom comments") {
+        const comments = splitCustomComments(body.comments);
+        if (!comments.length || comments.some(comment => !comment || /[\r\n]/.test(comment))) {
+          throw taggedError(
+            "Daftar Custom Comments kosong atau memiliki baris komentar yang tidak valid.",
+            "CUSTOMER_COMMENTS_INVALID",
+            { refundEligible: true }
+          );
+        }
+        quantity = comments.length;
+        const requestedQuantity = Number(body.quantity);
+        if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity !== quantity) {
+          throw taggedError(
+            "Jumlah komentar tidak sama dengan jumlah yang dihitung dari daftar komentar.",
+            "CUSTOMER_COMMENTS_INVALID",
+            { refundEligible: true }
+          );
+        }
+        addFields = { action: "add", service: serviceId, link, comments: comments.join("\n") };
+      } else {
+        quantity = Number(body.quantity);
+        if (!Number.isSafeInteger(quantity) || quantity < 1) {
+          throw taggedError("Jumlah pesanan tidak valid.", "CUSTOMER_QUANTITY_INVALID", { refundEligible: false });
+        }
+        addFields = { action: "add", service: serviceId, link, quantity };
+      }
+
       const min = Number(service.min || 1);
       const max = Number(service.max || 0);
-      if (quantity < min || (max > 0 && quantity > max)) return json(400, { error: `Jumlah harus antara ${min} dan ${max || "batas supplier"}.` });
+      if (!Number.isSafeInteger(min) || min < 1 || !Number.isFinite(max) || (max > 0 && (!Number.isSafeInteger(max) || max < min))) {
+        throw taggedError("Batas jumlah layanan dari katalog IndoSMM tidak valid.", "SUPPLIER_CATALOG_ERROR", { refundEligible: true });
+      }
+      if (quantity < min || (max > 0 && quantity > max)) {
+        throw taggedError(
+          `Batas layanan supplier berubah. Jumlah harus antara ${min} dan ${max || "batas supplier"}.`,
+          "SUPPLIER_SERVICE_CONSTRAINT_CHANGED",
+          { refundEligible: true }
+        );
+      }
 
-      const data = await indosmmRequest({ action: "add", service: serviceId, link, quantity });
-      if (!data?.order && !data?.order_id) throw new Error("IndoSMM tidak mengembalikan ID pesanan.");
-      return json(200, { order: data.order ?? data.order_id });
+      const data = await indosmmRequest(addFields);
+      if (!data?.order && !data?.order_id) {
+        throw taggedError(
+          "IndoSMM tidak mengembalikan ID pesanan; penerimaan pesanan belum dapat dipastikan.",
+          "SUPPLIER_RESPONSE_UNCERTAIN",
+          { reviewRequired: true },
+          502
+        );
+      }
+      return json(200, { order: data.order ?? data.order_id, quantity, type: service.type });
     }
 
     if (action === "status") {
@@ -216,6 +388,12 @@ export default async (request) => {
     return json(400, { error: "Aksi tidak dikenal." });
   } catch (error) {
     const status = Number(error.statusCode) || 400;
-    return json(status, { error: String(error.message || "Terjadi kesalahan pada integrasi IndoSMM.").slice(0, 350) });
+    const body = {
+      error: String(error.message || "Terjadi kesalahan pada integrasi IndoSMM.").slice(0, 350)
+    };
+    if (error.code) body.code = String(error.code);
+    if (error.refundEligible === true) body.refundEligible = true;
+    if (error.reviewRequired === true) body.reviewRequired = true;
+    return json(status, body);
   }
 };
