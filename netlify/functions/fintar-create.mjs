@@ -48,9 +48,9 @@ function getFirebase() {
                                                                                               const body = JSON.parse(event.body || "{}");
                                                                                                   const amount = Number(body.amount);
 
-                                                                                                      if (!Number.isSafeInteger(amount) || amount < 10000 || amount > 1000000) {
+                                                                                                      if (!Number.isSafeInteger(amount) || amount < 5000 || amount > 1000000) {
                                                                                                             return reply(400, {
-                                                                                                                    error: "Deposit minimal Rp10.000 dan maksimal Rp1.000.000."
+                                                                                                                    error: "Deposit minimal Rp5.000 dan maksimal Rp1.000.000."
                                                                                                                           });
                                                                                                                               }
 

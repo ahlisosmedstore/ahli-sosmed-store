@@ -1,4 +1,6 @@
 import { createVerify } from "node:crypto";
+import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 
 const FIREBASE_PROJECT_ID = "ahli-sosmed-store";
 const INDOSMM_API_URL = "https://indosmm.id/api/v2";
@@ -7,6 +9,111 @@ let cachedCerts = null;
 let certsExpiresAt = 0;
 let cachedServices = null;
 let servicesExpiresAt = 0;
+
+const STORE_DATA_ROOT = `artifacts/${FIREBASE_PROJECT_ID}/public/data`;
+// Jangan masukkan order lama ke statistik karena waktu selesainya sebelum fitur ini aktif tidak diketahui.
+const AVERAGE_TRACKING_START_MS = Date.parse("2026-12-22T00:00:00+07:00");
+let adminDbCache = null;
+
+function getAdminDb() {
+  if (adminDbCache) return adminDbCache;
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT belum disetel; statistik waktu proses belum dapat diperbarui.");
+  const serviceAccount = JSON.parse(raw);
+  const appName = "indosmm-admin";
+  const app = getApps().find(item => item.name === appName)
+    || initializeApp({ credential: cert(serviceAccount), projectId: FIREBASE_PROJECT_ID }, appName);
+  adminDbCache = getFirestore(app);
+  return adminDbCache;
+}
+
+function toMillis(value) {
+  if (value && typeof value.toMillis === "function") return value.toMillis();
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  const parsed = new Date(value || 0).getTime();
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+async function recordSupplierCompletion(storeOrderId, expectedSupplierOrderId, supplierData = {}) {
+  const db = getAdminDb();
+  const orderRef = db.doc(`${STORE_DATA_ROOT}/orders/${storeOrderId}`);
+  const orderSnap = await orderRef.get();
+  if (!orderSnap.exists) throw new Error("Pesanan toko untuk pencatatan estimasi tidak ditemukan.");
+
+  const order = orderSnap.data();
+  const savedSupplierOrderId = String(order.supplierOrderId || "");
+  if (!savedSupplierOrderId || savedSupplierOrderId !== String(expectedSupplierOrderId)) {
+    throw new Error("ID pesanan supplier tidak cocok dengan pesanan toko.");
+  }
+
+  const now = new Date().toISOString();
+  const completedAt = order.completedAt || now;
+  await orderRef.set({
+    status: "Selesai",
+    completedAt,
+    supplierStatus: String(supplierData.status || "Completed"),
+    supplierRemains: supplierData.remains ?? null,
+    supplierStartCount: supplierData.start_count ?? null,
+    supplierCharge: supplierData.charge ?? null,
+    supplierCurrency: supplierData.currency ?? null,
+    supplierLastCheckedAt: now
+  }, { merge: true });
+
+  const serviceId = String(order.supplierServiceId || "");
+  const createdAtMs = toMillis(order.supplierDispatchedAt || order.supplierDispatchStartedAt || order.createdAt);
+  const completedAtMs = toMillis(completedAt);
+  const durationSeconds = Math.round((completedAtMs - createdAtMs) / 1000);
+  if (!serviceId || !createdAtMs || durationSeconds <= 0) {
+    return { recorded: false, reason: "Data waktu mulai atau ID layanan belum tersedia.", completedAt };
+  }
+  if (createdAtMs < AVERAGE_TRACKING_START_MS) {
+    await orderRef.set({ averageProcessingRecorded: true, averageProcessingIgnored: "order_sebelum_pelacakan" }, { merge: true });
+    return { recorded: false, reason: "Pesanan dibuat sebelum pelacakan rata-rata diaktifkan.", completedAt };
+  }
+
+  const productsRef = db.collection(`${STORE_DATA_ROOT}/products`);
+  const productQuery = await productsRef.where("supplierServiceId", "==", serviceId).limit(1).get();
+  if (productQuery.empty) {
+    return { recorded: false, reason: "Produk terkait layanan supplier tidak ditemukan.", completedAt };
+  }
+
+  const productRef = productQuery.docs[0].ref;
+  const sampleRef = productRef.collection("processingSamples").doc(storeOrderId);
+  await db.runTransaction(async (tx) => {
+    const sampleSnap = await tx.get(sampleRef);
+    if (!sampleSnap.exists) {
+      tx.create(sampleRef, {
+        storeOrderId,
+        supplierServiceId: serviceId,
+        startedAtMs: createdAtMs,
+        completedAtMs,
+        durationSeconds,
+        recordedAt: now
+      });
+    }
+  });
+
+  const sampleSnapshot = await productRef.collection("processingSamples")
+    .orderBy("completedAtMs", "desc")
+    .limit(30)
+    .get();
+  const durations = sampleSnapshot.docs
+    .map(item => Number(item.data().durationSeconds))
+    .filter(value => Number.isFinite(value) && value > 0);
+  const averageSeconds = durations.length
+    ? Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length)
+    : null;
+
+  await productRef.set({
+    averageProcessingSeconds: averageSeconds,
+    averageProcessingSampleCount: durations.length,
+    averageProcessingUpdatedAt: now,
+    averageProcessingWindow: 30
+  }, { merge: true });
+  await orderRef.set({ averageProcessingRecorded: true }, { merge: true });
+
+  return { recorded: true, completedAt, averageProcessingSeconds: averageSeconds, sampleCount: durations.length };
+}
 
 function json(statusCode, body) {
   return new Response(JSON.stringify(body), {
@@ -82,7 +189,7 @@ async function getOwnedSupplierOrder(claims, storeOrderId) {
     throw Object.assign(new Error("Pesanan ini bukan milik akun Anda."), { statusCode: 403 });
   }
   const supplierOrderId = String(fields.supplierOrderId?.stringValue || fields.supplierOrderId?.integerValue || "");
-  if (!/^\\d+$/.test(supplierOrderId)) {
+  if (!/^\d+$/.test(supplierOrderId)) {
     throw Object.assign(new Error("Pesanan ini belum memiliki nomor antrean supplier."), { statusCode: 409 });
   }
   return {
@@ -238,15 +345,25 @@ export default async (request) => {
         try {
           const owned = await getOwnedSupplierOrder(claims, storeOrderId);
           const data = await indosmmRequest({ action: "status", order: owned.supplierOrderId });
+          const supplierStatus = String(data.status || "Tidak diketahui");
           const remains = data.remains == null ? null : Number(data.remains);
           const progress = Number.isFinite(remains) && owned.quantity > 0
             ? Math.max(0, Math.min(100, Math.round(((owned.quantity - remains) / owned.quantity) * 100)))
             : null;
+          let completion = null;
+          if (supplierStatus.toLowerCase() === "completed") {
+            try {
+              completion = await recordSupplierCompletion(owned.storeOrderId, owned.supplierOrderId, data);
+            } catch (completionError) {
+              console.error("Pencatatan estimasi waktu selesai gagal:", completionError);
+            }
+          }
           items.push({
             storeOrderId: owned.storeOrderId, supplierOrderId: owned.supplierOrderId,
             supplierServiceId: owned.supplierServiceId, productName: owned.productName,
-            quantity: owned.quantity, status: String(data.status || "Tidak diketahui"),
-            remains, startCount: data.start_count ?? null, progress
+            quantity: owned.quantity, status: supplierStatus,
+            remains, startCount: data.start_count ?? null, progress,
+            completionRecorded: completion?.recorded === true
           });
         } catch (e) {
           items.push({ storeOrderId, error: String(e.message || "Gagal memeriksa pesanan.").slice(0, 180) });
@@ -376,12 +493,29 @@ export default async (request) => {
       const order = String(body.order || "");
       if (!/^\d+$/.test(order)) return json(400, { error: "ID pesanan IndoSMM tidak valid." });
       const data = await indosmmRequest({ action: "status", order });
+      const supplierStatus = String(data.status ?? "Tidak diketahui");
+      let completion = null;
+      const storeOrderId = String(body.storeOrderId || "").trim();
+      if (supplierStatus.toLowerCase() === "completed" && storeOrderId) {
+        if (!/^[A-Za-z0-9_-]{8,128}$/.test(storeOrderId)) {
+          throw Object.assign(new Error("ID pesanan toko tidak valid untuk pencatatan estimasi."), { statusCode: 400 });
+        }
+        try {
+          completion = await recordSupplierCompletion(storeOrderId, order, data);
+        } catch (completionError) {
+          console.error("Pencatatan estimasi waktu selesai gagal:", completionError);
+        }
+      }
       return json(200, {
         charge: data.charge ?? null,
         start_count: data.start_count ?? null,
-        status: data.status ?? "Tidak diketahui",
+        status: supplierStatus,
         remains: data.remains ?? null,
-        currency: data.currency ?? null
+        currency: data.currency ?? null,
+        completedAt: completion?.completedAt || null,
+        completionRecorded: completion?.recorded === true,
+        averageProcessingSeconds: completion?.averageProcessingSeconds ?? null,
+        averageProcessingSampleCount: completion?.sampleCount ?? null
       });
     }
 
