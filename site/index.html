@@ -460,29 +460,23 @@
     }
     .catalog-category-option:hover, .catalog-category-option.is-active { background:rgba(37,99,235,.18); color:#bfdbfe; }
     .service-picker-overlay {
-      position:fixed; inset:0; z-index:80; display:flex; align-items:flex-end; justify-content:center;
-      padding:1rem .75rem max(.75rem,env(safe-area-inset-bottom)); background:rgba(0,0,0,.78); backdrop-filter:blur(9px);
+      position:absolute; z-index:46; top:calc(100% + .45rem); left:0; right:0;
+      display:flex; flex-direction:column; max-height:min(62vh,520px); overflow:hidden;
+      padding:.65rem; border:1px solid rgba(96,165,250,.24); border-radius:16px;
+      background:rgba(7,16,34,.99); box-shadow:0 20px 45px rgba(0,0,0,.48); backdrop-filter:blur(16px);
     }
     .service-picker-overlay.hidden { display:none; }
-    .service-picker-sheet {
-      width:min(100%,650px); max-height:min(84dvh,760px); display:flex; flex-direction:column; overflow:hidden;
-      padding:1rem; border:1px solid rgba(96,165,250,.28); border-radius:24px;
-      background:linear-gradient(155deg,#111f3a 0%,#081326 58%,#050b18 100%);
-      box-shadow:0 25px 80px rgba(0,0,0,.65),0 0 35px rgba(37,99,235,.12);
-      animation:catalogFadeIn .18s ease-out;
-    }
-    .service-picker-handle { width:42px; height:4px; border-radius:99px; margin:0 auto 1rem; background:rgba(148,163,184,.45); }
-    .picker-close-btn { width:38px; height:38px; flex:none; border:1px solid rgba(148,163,184,.17); border-radius:12px; background:rgba(255,255,255,.05); color:#cbd5e1; }
-    .service-picker-results { min-height:110px; overflow-y:auto; overscroll-behavior:contain; padding-right:2px; }
+    .service-picker-sheet { display:flex; flex-direction:column; min-height:0; }
+    .service-picker-results { min-height:70px; max-height: min(48vh,390px); overflow-y:auto; overscroll-behavior:contain; padding-right:2px; }
     .service-picker-item {
-      width:100%; display:block; margin-bottom:.55rem; padding:.85rem .9rem; border:1px solid rgba(125,164,235,.14);
-      border-radius:15px; text-align:left; background:rgba(6,15,31,.72); color:#e2e8f0; transition:.16s ease;
+      width:100%; display:block; margin-bottom:.45rem; padding:.75rem .8rem; border:1px solid rgba(125,164,235,.14);
+      border-radius:12px; text-align:left; background:rgba(6,15,31,.72); color:#e2e8f0; transition:.16s ease;
     }
     .service-picker-item:hover, .service-picker-item:focus-visible { outline:none; border-color:rgba(96,165,250,.55); background:rgba(30,58,112,.42); }
     .service-picker-item.is-current { border-color:rgba(96,165,250,.58); background:rgba(37,99,235,.15); }
-    .service-picker-item-name { display:block; font-size:13px; font-weight:750; line-height:1.45; color:#f8fafc; }
-    .service-picker-item-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .6rem; margin-top:.45rem; font-size:10px; color:#94a3b8; }
-    .service-picker-item-price { margin-left:auto; color:#93c5fd; font-size:12px; font-weight:800; white-space:nowrap; }
+    .service-picker-item-name { display:block; font-size:12px; font-weight:750; line-height:1.4; color:#f8fafc; }
+    .service-picker-item-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .6rem; margin-top:.4rem; font-size:10px; color:#94a3b8; }
+    .service-picker-item-price { margin-left:auto; color:#93c5fd; font-size:11px; font-weight:800; white-space:nowrap; }
     #catalog-selected-service { animation:catalogFadeIn .22s ease-out; }
     @keyframes catalogFadeIn { from {opacity:0; transform:translateY(5px)} to {opacity:1; transform:translateY(0)} }
     @media(max-width:380px) {
@@ -723,39 +717,28 @@
               <button type="button" class="catalog-category-option is-active" data-category="Semua" onclick="filterByService(this.dataset.category)">Semua Kategori</button>
             </div>
           </div>
-          <div>
+          <div class="relative">
             <label for="service-select" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">3. Pilih Layanan</label>
-            <button type="button" id="service-select" onclick="openServicePicker()" aria-haspopup="dialog" class="catalog-picker-trigger w-full text-left">
+            <button type="button" id="service-select" onclick="openServicePicker()" aria-expanded="false" aria-controls="service-picker-overlay" class="catalog-picker-trigger w-full text-left">
               <span class="flex min-w-0 items-center gap-3"><i class="fa-solid fa-bolt text-blue-300"></i><span id="service-select-label" class="truncate">Pilih layanan terlebih dahulu</span></span>
               <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
             </button>
-          </div>
-        </div>
 
-        <!-- Modal pencarian layanan custom -->
-        <div id="service-picker-overlay" class="service-picker-overlay hidden" onclick="closeServicePicker()" aria-hidden="true">
-          <section class="service-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="service-picker-title" onclick="event.stopPropagation()">
-            <div class="service-picker-handle"></div>
-            <div class="flex items-start justify-between gap-3 mb-4">
-              <div>
-                <span class="text-[10px] font-bold uppercase tracking-[.16em] text-blue-300">KATALOG LAYANAN</span>
-                <h3 id="service-picker-title" class="mt-1 text-lg font-extrabold text-white">Pilih layanan</h3>
-                <p id="service-picker-count" class="mt-1 text-xs text-slate-400">Cari nama layanan yang kamu butuhkan.</p>
+            <!-- Dropdown layanan: mengikuti tampilan dropdown kategori -->
+            <div id="service-picker-overlay" class="service-picker-overlay hidden" aria-hidden="true">
+              <div class="flex items-center justify-between gap-2 px-1 pb-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-300">Daftar layanan</span>
+                <span id="service-picker-count" class="text-[10px] text-slate-400">Memuat layanan...</span>
               </div>
-              <button type="button" onclick="closeServicePicker()" aria-label="Tutup daftar layanan" class="picker-close-btn"><i class="fa-solid fa-xmark"></i></button>
+              <div class="relative mb-2">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="service-picker-search" type="search" autocomplete="off" oninput="renderServicePickerResults(this.value)" placeholder="Cari nama layanan..." class="catalog-input w-full pl-9 pr-3 py-2" />
+              </div>
+              <div id="service-picker-results" class="service-picker-results" role="listbox" aria-label="Hasil layanan">
+                <div class="p-4 text-center text-xs text-slate-400">Memuat layanan...</div>
+              </div>
             </div>
-            <div class="relative mb-3">
-              <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input id="service-picker-search" type="search" autocomplete="off" oninput="renderServicePickerResults(this.value)" placeholder="Cari layanan, misalnya TikTok Views..." class="catalog-input w-full pl-11 pr-4" />
-            </div>
-            <div id="service-picker-results" class="service-picker-results" role="listbox" aria-label="Hasil layanan">
-              <div class="p-5 text-center text-sm text-slate-400">Memuat layanan...</div>
-            </div>
-            <div class="pt-3 mt-3 border-t border-white/10 flex items-center justify-between gap-3">
-              <span class="text-[10px] text-slate-500">Pilih layanan untuk melihat detail dan harga.</span>
-              <button type="button" onclick="closeServicePicker()" class="text-xs font-bold text-blue-300">Tutup</button>
-            </div>
-          </section>
+          </div>
         </div>
 
         <div id="catalog-empty" class="hidden rounded-2xl border border-amber-400/20 bg-amber-500/5 px-4 py-6 text-center">
@@ -4916,24 +4899,29 @@ window.filterByService = function(service) {
 };
 
 window.openServicePicker = function() {
-  const overlay = document.getElementById('service-picker-overlay');
+  const panel = document.getElementById('service-picker-overlay');
   const input = document.getElementById('service-picker-search');
-  if (!overlay) return;
-  servicePickerQuery = '';
-  if (input) input.value = '';
-  overlay.classList.remove('hidden');
-  overlay.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-  renderServicePickerResults('');
-  setTimeout(() => input?.focus(), 80);
+  const trigger = document.getElementById('service-select');
+  if (!panel) return;
+  const willOpen = panel.classList.contains('hidden');
+  panel.classList.toggle('hidden', !willOpen);
+  panel.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
+  trigger?.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  if (willOpen) {
+    servicePickerQuery = '';
+    if (input) input.value = '';
+    renderServicePickerResults('');
+    setTimeout(() => input?.focus(), 50);
+  }
 };
 
 window.closeServicePicker = function() {
-  const overlay = document.getElementById('service-picker-overlay');
-  if (!overlay) return;
-  overlay.classList.add('hidden');
-  overlay.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
+  const panel = document.getElementById('service-picker-overlay');
+  const trigger = document.getElementById('service-select');
+  if (!panel) return;
+  panel.classList.add('hidden');
+  panel.setAttribute('aria-hidden', 'true');
+  trigger?.setAttribute('aria-expanded', 'false');
 };
 
 window.renderServicePickerResults = function(value = '') {
