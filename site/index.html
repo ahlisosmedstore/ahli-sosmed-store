@@ -1820,8 +1820,6 @@
     let indosmmServices = [];
     let indosmmFilteredServices = [];
     let indosmmVisibleLimit = 40;
-    // Cegah dua sinkronisasi otomatis berjalan bersamaan saat dashboard dibuka berulang.
-    let indosmmAutoSyncInFlight = null;
 
     let selectedPlatform = 'Semua';
     let selectedService = 'Semua';
@@ -1851,6 +1849,80 @@
     const getDepositsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'depositRequests');
     const getWalletTransactionsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'walletTransactions');
     const getUserDocRef = (uid) => doc(db, 'artifacts', appId, 'public', 'data', 'customers', uid);
+
+    // Cache katalog lokal agar seluruh dokumen produk tidak dibaca ulang setiap
+    // halaman dibuka. Data katalog disegarkan maksimal setiap 15 menit.
+    const PRODUCT_CACHE_DB_NAME = 'ahli-sosmed-store-cache-v1';
+    const PRODUCT_CACHE_STORE = 'app-cache';
+    const PRODUCT_CACHE_KEY = 'public-products';
+    const PRODUCT_CACHE_TTL_MS = 15 * 60 * 1000;
+    let productCacheDbPromise = null;
+    let productsCacheSavedAt = 0;
+    let productsLoadPromise = null;
+    let productsLastRefreshAttemptAt = 0;
+
+    function openProductCacheDb() {
+      if (!('indexedDB' in window)) return Promise.resolve(null);
+      if (!productCacheDbPromise) {
+        productCacheDbPromise = new Promise((resolve, reject) => {
+          const request = indexedDB.open(PRODUCT_CACHE_DB_NAME, 1);
+          request.onupgradeneeded = () => {
+            const database = request.result;
+            if (!database.objectStoreNames.contains(PRODUCT_CACHE_STORE)) {
+              database.createObjectStore(PRODUCT_CACHE_STORE);
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error('Database cache lokal tidak dapat dibuka.'));
+        }).catch(error => {
+          productCacheDbPromise = null;
+          console.warn('Cache katalog lokal tidak tersedia:', error);
+          return null;
+        });
+      }
+      return productCacheDbPromise;
+    }
+
+    async function readProductsFromLocalCache() {
+      const database = await openProductCacheDb();
+      if (!database) return null;
+      return new Promise(resolve => {
+        try {
+          const transaction = database.transaction(PRODUCT_CACHE_STORE, 'readonly');
+          const request = transaction.objectStore(PRODUCT_CACHE_STORE).get(PRODUCT_CACHE_KEY);
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => resolve(null);
+        } catch (error) {
+          console.warn('Cache katalog lokal gagal dibaca:', error);
+          resolve(null);
+        }
+      });
+    }
+
+    async function writeProductsToLocalCache(items) {
+      const database = await openProductCacheDb();
+      if (!database) return false;
+      return new Promise(resolve => {
+        try {
+          const transaction = database.transaction(PRODUCT_CACHE_STORE, 'readwrite');
+          transaction.objectStore(PRODUCT_CACHE_STORE).put({
+            savedAt: productsCacheSavedAt || Date.now(),
+            items: JSON.parse(JSON.stringify(items))
+          }, PRODUCT_CACHE_KEY);
+          transaction.oncomplete = () => resolve(true);
+          transaction.onerror = () => resolve(false);
+          transaction.onabort = () => resolve(false);
+        } catch (error) {
+          console.warn('Cache katalog lokal gagal disimpan:', error);
+          resolve(false);
+        }
+      });
+    }
+
+    async function persistProductsCache() {
+      productsCacheSavedAt = Date.now();
+      await writeProductsToLocalCache(products);
+    }
 
     let supabase = null;
     let supabaseClientPromise = null;
@@ -2262,6 +2334,7 @@
       }));
       for (const [id, data] of newProducts.entries()) localProducts.push({ id, ...data });
       products = localProducts;
+      await persistProductsCache();
       renderProducts();
       if (currentUserProfile?.role === "admin") {
         renderAdminProducts();
@@ -2297,24 +2370,6 @@
       return parts.join(" • ");
     }
 
-    async function autoSyncIndosmmCatalogOnDashboardOpen() {
-      if (currentUserProfile?.role !== "admin" || !isFirebaseReady) return;
-      if (indosmmAutoSyncInFlight) return indosmmAutoSyncInFlight;
-
-      indosmmAutoSyncInFlight = (async () => {
-        try {
-          const stats = await fetchAndReconcileIndosmmCatalog();
-          showToast(`Sinkronisasi otomatis IndoSMM selesai: ${formatSupplierSyncSummary(stats)}.`);
-        } catch (error) {
-          console.error("Sinkronisasi otomatis IndoSMM gagal:", error);
-          showToast("Sinkronisasi otomatis gagal. Katalog toko tidak diubah: " + error.message, "warning");
-        } finally {
-          indosmmAutoSyncInFlight = null;
-        }
-      })();
-      return indosmmAutoSyncInFlight;
-    }
-
     window.syncIndosmmServices = async function() {
       if (currentUserProfile?.role !== "admin") return showToast("Akses admin diperlukan.", "warning");
       const button = document.getElementById("btn-sync-indosmm");
@@ -2323,11 +2378,8 @@
           button.disabled = true;
           button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sinkronisasi...';
         }
-        if (indosmmAutoSyncInFlight) await indosmmAutoSyncInFlight;
-        else {
-          const stats = await fetchAndReconcileIndosmmCatalog();
-          showToast(`Sinkronisasi IndoSMM selesai: ${formatSupplierSyncSummary(stats)}.`);
-        }
+        const stats = await fetchAndReconcileIndosmmCatalog();
+        showToast(`Sinkronisasi IndoSMM selesai: ${formatSupplierSyncSummary(stats)}.`);
       } catch (error) {
         console.error("Sinkronisasi IndoSMM gagal:", error);
         showToast("Gagal sinkronisasi: " + error.message, "warning");
@@ -2397,7 +2449,11 @@
         profitMarkup: 50
       };
       try {
-        await addDoc(getProductsCol(), payload);
+        const newProductRef = await addDoc(getProductsCol(), payload);
+        products.push({ id: newProductRef.id, ...payload });
+        await persistProductsCache();
+        renderProducts();
+        renderAdminProducts();
         showToast(`Layanan ${name} berhasil ditampilkan di toko dengan markup 50%.`);
         renderIndosmmServices();
       } catch (error) {
@@ -2860,13 +2916,6 @@ async function loadUserProfileAndListeners(user) {
     subscribePublicProducts();
     subscribeOrdersAndCustomers();
 
-    // Login admin dapat membuka dashboard sebelum profil selesai dimuat.
-    // Jalankan sinkronisasi setelah klaim admin dan profil Firestore terverifikasi.
-    const adminDashboard = document.getElementById("view-admin-dashboard");
-    if (isAdmin && adminDashboard && !adminDashboard.classList.contains("hidden")) {
-      autoSyncIndosmmCatalogOnDashboardOpen();
-    }
-
   } catch (error) {
     console.error("Gagal memuat profil pengguna:", error);
     showToast("Gagal memuat data akun: " + error.message, "warning");
@@ -2876,44 +2925,57 @@ async function loadUserProfileAndListeners(user) {
 
 
     
-// Listener Real-Time Produk dari Firestore
-function subscribePublicProducts() {
+// Muat katalog dari cache lokal; Firestore hanya dibaca ulang setiap 15 menit
+// atau setelah admin menyegarkan katalog secara manual.
+async function subscribePublicProducts(options = {}) {
+  const forceRefresh = options.forceRefresh === true;
   if (!isFirebaseReady) {
     products = [...defaultCatalogSeed];
     renderProducts();
     return;
   }
 
-  if (unsubProducts) unsubProducts();
+  if (productsLoadPromise) return productsLoadPromise;
+  if (!forceRefresh && productsCacheSavedAt && Date.now() - productsCacheSavedAt < PRODUCT_CACHE_TTL_MS) return;
+  if (!forceRefresh && productsLastRefreshAttemptAt && Date.now() - productsLastRefreshAttemptAt < 2 * 60 * 1000) return;
 
-  unsubProducts = onSnapshot(getProductsCol(), (snapshot) => {
-    if (snapshot.empty) {
-      // Gunakan katalog awal secara lokal tanpa menulis ke Firestore
-      products = [...defaultCatalogSeed];
-    } else {
-      products = snapshot.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
+  productsLoadPromise = (async () => {
+    if (!productsCacheSavedAt) {
+      const cached = await readProductsFromLocalCache();
+      if (cached && Array.isArray(cached.items)) {
+        products = cached.items;
+        productsCacheSavedAt = Number(cached.savedAt) || 0;
+        renderProducts();
+        if (currentUserProfile?.role === 'admin') renderAdminProducts();
+      }
     }
 
-    renderProducts();
+    if (!forceRefresh && productsCacheSavedAt && Date.now() - productsCacheSavedAt < PRODUCT_CACHE_TTL_MS) return;
 
-    if (currentUserProfile?.role === 'admin') {
-      renderAdminProducts();
-      if (indosmmServices.length) renderIndosmmServices();
+    productsLastRefreshAttemptAt = Date.now();
+    try {
+      const snapshot = await getDocs(getProductsCol());
+      products = snapshot.empty
+        ? [...defaultCatalogSeed]
+        : snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      productsCacheSavedAt = Date.now();
+      await writeProductsToLocalCache(products);
+      renderProducts();
+      if (currentUserProfile?.role === 'admin') renderAdminProducts();
+    } catch (error) {
+      console.error('Gagal memperbarui katalog produk dari Firestore:', error);
+      // Katalog cache tetap dapat ditampilkan saat kuota Firestore sedang habis.
+      if (!products.length) products = [...defaultCatalogSeed];
+      renderProducts();
+      if (currentUserProfile?.role === 'admin') renderAdminProducts();
     }
-  }, (error) => {
-    console.error("Error membaca produk:", error);
+  })();
 
-    // Cadangan jika Firestore belum bisa dibaca
-    products = [...defaultCatalogSeed];
-    renderProducts();
-
-    if (currentUserProfile?.role === 'admin') {
-      renderAdminProducts();
-    }
-  });
+  try {
+    await productsLoadPromise;
+  } finally {
+    productsLoadPromise = null;
+  }
 }
 
 
@@ -3496,7 +3558,6 @@ if (!isAdmin) {
         renderAdminProducts();
         renderAdminCustomers();
         renderAdminDeposits();
-        autoSyncIndosmmCatalogOnDashboardOpen();
       } else {
         viewStore.classList.remove('hidden');
       }
@@ -4462,6 +4523,7 @@ ${p.supplierServiceId ? `<p class="text-[11px] text-sky-300 mt-2">IndoSMM ID ${e
         await updateDoc(productRef, { isActive: nextStatus, adminDisabled: !nextStatus });
         product.isActive = nextStatus;
         product.adminDisabled = !nextStatus;
+        await persistProductsCache();
         renderAdminProducts();
         renderProducts();
         showToast(nextStatus ? "Produk berhasil diaktifkan." : "Produk berhasil dinonaktifkan.");
@@ -4591,12 +4653,18 @@ window.saveProductForm = async function(event) {
     if (editId && !editId.startsWith('seed-')) {
       const prodRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', editId);
       await updateDoc(prodRef, payload);
+      const index = products.findIndex(item => String(item.id) === String(editId));
+      if (index >= 0) products[index] = { ...products[index], ...payload };
       showToast("Produk berhasil diperbarui!");
     } else {
-      await addDoc(getProductsCol(), payload);
+      const newProductRef = await addDoc(getProductsCol(), payload);
+      products.push({ id: newProductRef.id, ...payload });
       showToast("Produk baru berhasil ditambahkan ke katalog!");
     }
 
+    await persistProductsCache();
+    renderProducts();
+    renderAdminProducts();
     closeProductFormModal();
   } catch (error) {
     console.error("Gagal menyimpan produk:", error);
@@ -4629,6 +4697,10 @@ window.saveProductForm = async function(event) {
       try {
         if (!productIdToDelete.startsWith('seed-')) {
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', productIdToDelete));
+          products = products.filter(item => String(item.id) !== String(productIdToDelete));
+          await persistProductsCache();
+          renderProducts();
+          renderAdminProducts();
         }
         showToast("Produk berhasil dihapus.", "info");
         closeDeleteModal();
